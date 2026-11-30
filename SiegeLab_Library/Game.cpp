@@ -1,14 +1,12 @@
 #include "pch.h"
-#include "framework.h"
-
 #include "Game.h"
-
 #include "raylib.h"
 #include "raymath.h"
 
 #include "InputController.h"
 #include "Launcher.h"
 #include "OrbitCamera.hpp" // To implement
+#include "ProjectileType.h"
 
 void Game::Run()
 {
@@ -24,9 +22,11 @@ void Game::Run()
 	Launcher launcher;
 	InputController input;
 
+	std::vector<std::unique_ptr<Projectile>> projectiles;
+	bool wasFireHeld = false;
+
 	bool locked = false;
 	int mode = CAMERA_FREE;
-
 
 	// game loop
 	while (!WindowShouldClose())		// run the loop until the user presses ESCAPE or presses the Close button on the window
@@ -37,7 +37,6 @@ void Game::Run()
 		/*else if (IsKeyPressed(KEY_LEFT)) mode = CAMERA_FIRST_PERSON;
 		else if (IsKeyPressed(KEY_RIGHT)) mode = CAMERA_ORBITAL;*/
 		UpdateCamera(camera, mode);
-
 
 		orbit.update(GetFrameTime(), IsMouseButtonDown(MOUSE_BUTTON_RIGHT),
 			GetMouseDelta(), GetMouseWheelMove());
@@ -67,8 +66,6 @@ void Game::Run()
 
 		EndMode3D();
 
-		//DrawText("Mode:", 20, 20, 10, BLACK);
-		//DrawText("Locked rotation:", 20, 40, 10, DARKGRAY);
 		DrawText(TextFormat("Azimut    : %.1f deg", launcher.azimuthDeg()), 10, 10, 20, DARKGRAY);
 		DrawText(TextFormat("Elevation : %.1f deg", launcher.elevationDeg()), 10, 34, 20, DARKGRAY);
 		DrawText(TextFormat("Vitesse   : %.1f m/s", launcher.speed()), 10, 58, 20, DARKGRAY);
@@ -79,7 +76,6 @@ void Game::Run()
 
 		EndDrawing();
 	}
-
 	// destroy the window and cleanup the OpenGL context
 	CloseWindow();
 }

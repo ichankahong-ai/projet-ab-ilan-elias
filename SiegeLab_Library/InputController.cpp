@@ -23,6 +23,7 @@ LauncherInput InputController::captureLauncher() const
     in.elevationDown = IsKeyDown(KEY_L);
     in.speedUp = IsKeyDown(KEY_P);
     in.speedDown = IsKeyDown(KEY_I);
+    in.shotProj= IsKeyDown(KEY_F);
 
     in.selectStandard = IsKeyPressed(KEY_ONE);
     in.selectHeavy = IsKeyPressed(KEY_TWO);

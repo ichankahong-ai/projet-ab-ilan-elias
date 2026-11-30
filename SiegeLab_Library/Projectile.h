@@ -1,0 +1,25 @@
+#pragma once
+
+#include "GameEntity.h"
+#include "Launcher.h"
+class Projectile : public GameEntity
+{
+public:
+    virtual void configurePhysics() = 0;
+
+    void fire(const ShotSettings& settings);
+
+    void draw() const override;
+
+    cyclone::CollisionSphere& collider() { return sphere_; }
+    const cyclone::CollisionSphere& collider() const { return sphere_; }
+
+protected:
+    Projectile();
+
+    void applyProfile(cyclone::real mass, cyclone::real radius, ::Color color);
+
+private:
+    cyclone::CollisionSphere sphere_;
+    ::Color color_{};
+};

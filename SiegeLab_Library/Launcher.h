@@ -54,6 +54,7 @@ struct LauncherInput
     bool elevationDown = false;
     bool speedUp = false;
     bool speedDown = false;
+    bool shotProj = false;
 
     //bullet base control
     bool selectStandard = false;
@@ -102,8 +103,8 @@ private:
     float speed_ = 16.0f;
     ProjectileKind kind_ = ProjectileKind::Standard;
 
-    float angularRate_ = 30.0f;
-    float speedRate_ = 6.0f;    
+    float angularRate_ = 66.0f;
+    float speedRate_ = 66.0f;    
 
 
 };

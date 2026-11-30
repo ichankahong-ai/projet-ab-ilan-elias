@@ -9,5 +9,9 @@
 
 // ajouter les en-têtes à précompiler ici
 #include "framework.h"
+#include <algorithm>
+#include <array>
+#include <memory>
+#include <vector>
 
 #endif //PCH_H
