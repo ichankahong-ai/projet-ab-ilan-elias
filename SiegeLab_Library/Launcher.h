@@ -104,7 +104,7 @@ private:
     ProjectileKind kind_ = ProjectileKind::Standard;
 
     float angularRate_ = 66.0f;
-    float speedRate_ = 66.0f;    
+    float speedRate_ = 16.5f;    
 
 
 };
