@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <numbers>
-#include "raylib.h"
+#include "../Cyclone/include/cyclone/core.h"
 
 //struct Vec3
 //{
@@ -16,20 +16,17 @@ enum class ProjectileKind { Standard, Heavy };
 
 struct ShotSettings
 {
-    Vector3 origin;
-    Vector3 direction;
+    cyclone::Vector3 origin;
+    cyclone::Vector3 direction;
     float speed = 0.0f;
     ProjectileKind projectileKind = ProjectileKind::Standard;
 
     //const bool heavy = (shot.projectileKind == ProjectileKind::Heavy);
     //const Vector3 origin = { origin.x, origin.y, origin.z };
 
+    // Bout de la ligne de visée (utilisé seulement pour le dessin du guide)
     const float length = speed * 0.4f;
-    const Vector3 tip = {
-        origin.x + direction.x * length,
-        origin.y + direction.y * length,
-        origin.z + direction.z * length
-    };
+    const cyclone::Vector3 tip = origin + direction * length;
 };
 
 struct LauncherInput
@@ -71,7 +68,7 @@ public:
     static constexpr float kMinSpeed = 8.0f;
     static constexpr float kMaxSpeed = 22.0f;
 
-    explicit Launcher(Vector3 origin = { -8.0f, 1.0f, 0.0f })
+    explicit Launcher(cyclone::Vector3 origin = { -8.0f, 1.0f, 0.0f })
         : origin_(origin)
     {
     }
@@ -86,18 +83,18 @@ public:
     float speed() const { return speed_; }
     ProjectileKind kind() const { return kind_; }
     ShotSettings shotSettings() const { return { origin_, direction(), speed_, kind_ }; }
-    Vector3 initialVelocity() const { return { direction().x * speed_, direction().y * speed_, direction().z * speed_ }; }
+    cyclone::Vector3 initialVelocity() const { return { direction().x * speed_, direction().y * speed_, direction().z * speed_ }; }
 
     void setRates(float angularDegPerSec, float speedPerSec);
 
     void aim(const LauncherInput& in, float dt);
 
-    Vector3 direction() const;
+    cyclone::Vector3 direction() const;
 
 private:
     static constexpr float kDegToRad = std::numbers::pi_v<float> / 180.0f;
 
-    Vector3 origin_;
+    cyclone::Vector3 origin_;
     float azimuthDeg_ = 0.0f;
     float elevationDeg_ = 30.0f;
     float speed_ = 16.0f;

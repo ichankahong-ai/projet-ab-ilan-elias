@@ -4,6 +4,9 @@
 #include "../Cyclone/include/cyclone/collide_fine.h"
 #include "../Cyclone/include/cyclone/contacts.h"
 #include "../Cyclone/include/cyclone/core.h"
+#include "raylib.h"
+
+class Physics;
 
 class GameEntity
 {

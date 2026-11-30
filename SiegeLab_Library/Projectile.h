@@ -1,5 +1,7 @@
 #pragma once
 
+#include "RaylibConvert.h"
+
 #include "GameEntity.h"
 #include "Launcher.h"
 class Projectile : public GameEntity

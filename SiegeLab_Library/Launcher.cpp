@@ -19,7 +19,7 @@ void Launcher::aim(const LauncherInput& in, float dt)
     if (in.selectHeavy)     kind_ = ProjectileKind::Heavy;
 }
 
-Vector3 Launcher::direction() const
+cyclone::Vector3 Launcher::direction() const
 {
     const float a = azimuthDeg_ * kDegToRad;
     const float e = elevationDeg_ * kDegToRad;

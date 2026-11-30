@@ -1,6 +1,5 @@
 #include "Projectile.h"
 
-
 Projectile::Projectile()
 {
     sphere_.body = &body();
@@ -26,6 +25,19 @@ void Projectile::applyProfile(cyclone::real mass, cyclone::real radius, ::Color 
     sphere_.calculateInternals();
 }
 
+void Projectile::fire(const ShotSettings& settings)
+{
+    body().setPosition(settings.origin);
+    body().setOrientation(1, 0, 0, 0);
+    body().setVelocity(settings.direction * static_cast<cyclone::real>(settings.speed));
+    body().setRotation(0, 0, 0);
+    body().clearAccumulators();
+    body().setAwake(true);
+    body().calculateDerivedData();
+    sphere_.calculateInternals();
+}
+
 void Projectile::draw() const
 {
+    DrawSphere(toRaylib(body().getPosition()), static_cast<float>(sphere_.radius), color_);
 }

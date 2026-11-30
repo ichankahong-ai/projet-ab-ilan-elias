@@ -7,6 +7,7 @@
 #include "Launcher.h"
 #include "OrbitCamera.hpp" // To implement
 #include "ProjectileType.h"
+#include "RaylibConvert.h"
 
 void Game::Run()
 {
@@ -23,7 +24,6 @@ void Game::Run()
 	InputController input;
 
 	std::vector<std::unique_ptr<Projectile>> projectiles;
-	bool wasFireHeld = false;
 
 	bool locked = false;
 	int mode = CAMERA_FREE;
@@ -53,6 +53,19 @@ void Game::Run()
 
 		const ShotSettings shot = launcher.shotSettings();
 
+		for (auto& p : projectiles) p->body().integrate(GetFrameTime());
+
+		const bool fireHeld = locked && inputs.shotProj;
+		if (fireHeld)
+		{
+			if (shot.projectileKind == ProjectileKind::Heavy)
+				projectiles.push_back(std::make_unique<HeavyProjectile>(shot));
+			else
+				projectiles.push_back(std::make_unique<StandardProjectile>(shot));
+		}
+
+		if (IsKeyPressed(KEY_R)) projectiles.clear();
+
 		// drawing
 		BeginDrawing();
 		ClearBackground(RAYWHITE);
@@ -60,9 +73,12 @@ void Game::Run()
 		DrawGrid(20, 1.0f);
 		DrawCube({ 0.0f, 0.0f, 0.0f }, 2.0f, 2.0f, 2.0f, RED);
 
-		DrawSphere(shot.origin, shot.projectileKind == ProjectileKind::Heavy ? 0.36f : 0.28f, shot.projectileKind == ProjectileKind::Heavy ? DARKPURPLE : BLUE);
-		DrawLine3D(shot.origin, shot.tip, RED);
-		DrawSphere(shot.tip, 0.1f, RED);
+		const ::Vector3 launcherPos = toRaylib(shot.origin);
+		DrawSphere(launcherPos, shot.projectileKind == ProjectileKind::Heavy ? 0.36f : 0.28f, shot.projectileKind == ProjectileKind::Heavy ? DARKPURPLE : BLUE);
+		DrawLine3D(launcherPos, toRaylib(shot.tip), RED);
+		DrawSphere(toRaylib(shot.tip), 0.1f, RED);
+
+		for (const auto& p : projectiles) p->draw();
 
 		EndMode3D();
 
