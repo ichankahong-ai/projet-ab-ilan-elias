@@ -12,7 +12,7 @@
 //    float z = 0.0f;
 //};
 
-enum class ProjectileKind { Standard, Heavy };
+enum class ProjectileKind { Standard, Heavy, None };
 
 struct ShotSettings
 {

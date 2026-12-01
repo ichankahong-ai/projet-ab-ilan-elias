@@ -9,6 +9,8 @@
 #include "ProjectileType.h"
 #include "RaylibConvert.h"
 
+#define MAX_BULLETS 20
+
 void Game::Run()
 {
 	// Tell the window to use vsync and work on high DPI displays
@@ -23,7 +25,8 @@ void Game::Run()
 	Launcher launcher;
 	InputController input;
 
-	std::vector<std::unique_ptr<Projectile>> projectiles;
+	std::vector<std::unique_ptr<Projectile>> projectiles[MAX_BULLETS];
+	int bulletCount = 0;
 
 	bool locked = false;
 	int mode = CAMERA_FREE;
@@ -53,18 +56,26 @@ void Game::Run()
 
 		const ShotSettings shot = launcher.shotSettings();
 
-		for (auto& p : projectiles) p->body().integrate(GetFrameTime());
+		for (auto& p : *(projectiles)) p->body().integrate(GetFrameTime());
 
 		const bool fireHeld = locked && inputs.shotProj;
 		if (fireHeld)
 		{
-			if (shot.projectileKind == ProjectileKind::Heavy)
-				projectiles.push_back(std::make_unique<HeavyProjectile>(shot));
-			else
-				projectiles.push_back(std::make_unique<StandardProjectile>(shot));
+			if (bulletCount < MAX_BULLETS)
+			{
+				std::unique_ptr<Projectile> ball = std::make_unique<StandardProjectile>(shot);
+
+				//projectiles[bulletCount] = ball ;
+
+				bulletCount++;
+			}
+			//if (shot.projectileKind == ProjectileKind::Heavy)
+			//	projectiles.push_back(std::make_unique<HeavyProjectile>(shot));
+			//else
+			//	projectiles.push_back(std::make_unique<StandardProjectile>(shot));
 		}
 
-		if (IsKeyPressed(KEY_R)) projectiles.clear();
+		//if (IsKeyPressed(KEY_R)) projectiles.clear();
 
 		// drawing
 		BeginDrawing();
@@ -78,7 +89,7 @@ void Game::Run()
 		DrawLine3D(launcherPos, toRaylib(shot.tip), RED);
 		DrawSphere(toRaylib(shot.tip), 0.1f, RED);
 
-		for (const auto& p : projectiles) p->draw();
+		for (const auto& p : *(projectiles)) p->draw();
 
 		EndMode3D();
 

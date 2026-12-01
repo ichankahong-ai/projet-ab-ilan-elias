@@ -15,7 +15,7 @@ LauncherInput InputController::captureLauncher() const
     in.cameraLeanLeft = IsKeyDown(KEY_Q);
     in.cameraLeanRight = IsKeyDown(KEY_E);
 
-    in.cameraspin = IsKeyDown(KEY_ENTER);
+    in.cameraspin = IsKeyPressed(KEY_ENTER);
 
     in.azimuthNegative = IsKeyDown(KEY_K);
     in.azimuthPositive = IsKeyDown(KEY_SEMICOLON);
