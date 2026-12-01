@@ -3,7 +3,7 @@
 #include "raylib.h"
 #include "raymath.h"
 
-ICameraController::ICameraController(Vector3 pos, float radius, float zoom): manager(pos, radius, zoom)
+ICameraController::ICameraController(Vector3 pos, float radius, float zoom): orbit(pos, radius, zoom)
 {
 }
 
@@ -16,21 +16,44 @@ void ICameraController::update(float dt, bool clic, Vector2 pos, float zooming)
 
 	if (clic){
 
-		//Vector2 difference = oldpos - pos;
+		Vector2 difference = oldpos - pos;
 
-		//Vector3 yaw = Vector3RotateByAxisAngle(Vector3(difference.x,0,difference.y), manager.getCamera().up, lookRotation.x);
+		//std::cout << difference.x << std::endl;
+		//std::cout << difference.y << std::endl;
 
-		//float pitchAngle = -lookRotation.y - lean.y;
-		//pitchAngle = Clamp(pitchAngle, -PI / 2 + 0.0001f, PI / 2 - 0.0001f); // Clamp angle so it doesn't go past straight up or straight down
-		//Vector3 pitch = Vector3RotateByAxisAngle(yaw, right, pitchAngle);
+		Vector3 yaw = Vector3RotateByAxisAngle(orbit.getCamera().position, orbit.getCamera().up, difference.x);
 
-		//manager.->up = Vector3RotateByAxisAngle(up, pitch, headSin * stepRotation + lean.x);
+		// Clamp view up
+		float maxAngleUp = Vector3Angle(orbit.getCamera().up, yaw);
+		maxAngleUp -= 0.001f; // Avoid numerical errors
+		if (-(difference.y) > maxAngleUp) { difference.y = -maxAngleUp; }
 
+		// Clamp view down
+		float maxAngleDown = Vector3Angle(Vector3Negate(orbit.getCamera().up), yaw);
+		maxAngleDown *= -1.0f; // Downwards angle is negative
+		maxAngleDown += 0.001f; // Avoid numerical errors
+		if (-(difference.y) < maxAngleDown) { difference.y = -maxAngleDown; }
+
+		// Up and down
+		Vector3 right = Vector3Normalize(Vector3CrossProduct(yaw, orbit.getCamera().up));
+
+		float pitchAngle = -difference.y;
+		pitchAngle = Clamp(pitchAngle, -PI / 2 + 0.0001f, PI / 2 - 0.0001f); // Clamp angle so it doesn't go past straight up or straight down
+		Vector3 pitch = Vector3RotateByAxisAngle(yaw, right, pitchAngle);
+
+
+		std::cout << pitch.x << std::endl;
+		std::cout << pitch.y << std::endl;
+		std::cout << pitch.z << std::endl;
+
+
+		//manager.getCamerastar() -> up = Vector3RotateByAxisAngle(manager.getCamera().up, pitch, difference.x*0.01);
+		orbit.getCamerastar()->target = Vector3Add(orbit.getCamerastar()->target, pitch*0.01);
 
 	}
 	oldpos = pos;
 
-	manager.setFovy( manager.getFovy() * manager.getzoom());
+	orbit.setFovy(orbit.getFovy() * orbit.getzoom());
 
 	
 }

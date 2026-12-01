@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <numbers>
+#include <vector>
 #include "raylib.h"
 
 //struct Vec3
@@ -34,6 +35,7 @@ struct ShotSettings
 
 struct LauncherInput
 {
+    std::vector<bool> keys;
     //camera base control
     bool pitchUp = false;
     bool pitchDown = false;

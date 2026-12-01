@@ -1,10 +1,17 @@
 #include "InputController.h"
 
 #include "raylib.h"
+//#include <vector>
+
+
+
 
 LauncherInput InputController::captureLauncher() const
 {
     LauncherInput in;
+
+    for (int i = 0; i < 5; ++i)
+      in.keys[i] = IsKeyDown(raylibKeys[i]);
 
     in.pitchUp = IsKeyDown(KEY_SPACE);
     in.pitchDown = IsKeyDown(KEY_LEFT_CONTROL);
