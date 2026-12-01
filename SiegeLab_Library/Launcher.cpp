@@ -8,15 +8,15 @@ void Launcher::setRates(float angularDegPerSec, float speedPerSec)
 
 void Launcher::aim(const LauncherInput& in, float dt)
 {
-    if (in.azimuthPositive) setAzimuthDeg(azimuthDeg_ + angularRate_ * dt);
-    if (in.azimuthNegative) setAzimuthDeg(azimuthDeg_ - angularRate_ * dt);
-    if (in.elevationUp)     setElevationDeg(elevationDeg_ + angularRate_ * dt);
-    if (in.elevationDown)   setElevationDeg(elevationDeg_ - angularRate_ * dt);
-    if (in.speedUp)         setSpeed(speed_ + speedRate_ * dt);
-    if (in.speedDown)       setSpeed(speed_ - speedRate_ * dt);
+    if (in.keys[10]) setAzimuthDeg(azimuthDeg_ + angularRate_ * dt);
+    if (in.keys[9]) setAzimuthDeg(azimuthDeg_ - angularRate_ * dt);
+    if (in.keys[11])     setElevationDeg(elevationDeg_ + angularRate_ * dt);
+    if (in.keys[12])   setElevationDeg(elevationDeg_ - angularRate_ * dt);
+    if (in.keys[13])         setSpeed(speed_ + speedRate_ * dt);
+    if (in.keys[14])       setSpeed(speed_ - speedRate_ * dt);
 
-    if (in.selectStandard)  kind_ = ProjectileKind::Standard;
-    if (in.selectHeavy)     kind_ = ProjectileKind::Heavy;
+    if (in.keys[16])  kind_ = ProjectileKind::Standard;
+    if (in.keys[17])     kind_ = ProjectileKind::Heavy;
 }
 
 Vector3 Launcher::direction() const

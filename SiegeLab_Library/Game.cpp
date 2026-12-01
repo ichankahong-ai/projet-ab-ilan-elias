@@ -43,7 +43,7 @@ void Game::Run()
 		cams.update(GetFrameTime(), IsMouseButtonDown(MOUSE_BUTTON_RIGHT),
 			GetMouseDelta(), GetMouseWheelMove());
 
-		if (inputs.cameraspin) {
+		if (inputs.keys[8]) {
 			locked = !locked;  
 			locked ? EnableCursor(): DisableCursor();
 		}

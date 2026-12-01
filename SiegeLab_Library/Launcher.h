@@ -33,34 +33,37 @@ struct ShotSettings
     };
 };
 
+
+
 struct LauncherInput
 {
-    std::vector<bool> keys;
-    //camera base control
-    bool pitchUp = false;
-    bool pitchDown = false;
-    bool cameraForward = false;
-    bool cameraBackward = false;
-    bool yawRight = false;
-    bool yawLeft = false;
-    bool cameraLeanLeft = false;
-    bool cameraLeanRight = false;
+    std::vector<bool> keys = std::vector<bool>(18, false);
+    
+    ////camera base control
+    //pitchUp
+    //pitchDown
+    //cameraForward
+    //cameraBackward
+    //yawRight
+    //yawLeft
+    //cameraLeanLeft
+    //cameraLeanRight
 
-    //camera secondary control
-    bool cameraspin = false;
+    ////camera secondary control
+    //cameraspin
 
-    //cannon base control
-    bool azimuthNegative = false;
-    bool azimuthPositive = false;
-    bool elevationUp = false;
-    bool elevationDown = false;
-    bool speedUp = false;
-    bool speedDown = false;
-    bool shotProj = false;
+    ////cannon base control
+    //azimuthNegative
+    //azimuthPositive
+    //elevationUp
+    //elevationDown
+    //speedUp
+    //speedDown
+    //shotProj
 
-    //bullet base control
-    bool selectStandard = false;
-    bool selectHeavy = false;
+    ////bullet base control
+    //selectStandard;
+    //selectHeavy;
 };
 
 class Launcher
