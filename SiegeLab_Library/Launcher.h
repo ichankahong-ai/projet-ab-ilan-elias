@@ -38,7 +38,9 @@ struct ShotSettings
 struct LauncherInput
 {
     std::vector<bool> keys = std::vector<bool>(18, false);
+	
     
+
     ////camera base control
     //pitchUp
     //pitchDown

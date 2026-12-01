@@ -10,8 +10,14 @@ LauncherInput InputController::captureLauncher() const
 {
     LauncherInput in;
 
+    in.keys[8] = true;
+    in.keys[16] = true;
+    in.keys[17] = true;
+
     for (int i = 0; i < 18; ++i)
-      in.keys[i] = IsKeyDown(raylibKeys[i]);
+        if (in.keys[i]){ in.keys[i] = IsKeyPressed(raylibKeys[i]); }
+        else {in.keys[i] = IsKeyDown(raylibKeys[i]);}
+        
 
     // 0         in.pitchUp = IsKeyDown(KEY_SPACE);
     // 1         in.pitchDown = IsKeyDown(KEY_LEFT_CONTROL);
