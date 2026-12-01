@@ -38,8 +38,10 @@ void Game::Run()
 		/*else if (IsKeyPressed(KEY_LEFT)) mode = CAMERA_FIRST_PERSON;
 		else if (IsKeyPressed(KEY_RIGHT)) mode = CAMERA_ORBITAL;*/
 
-		if (!(IsMouseButtonDown(MOUSE_BUTTON_RIGHT))) UpdateCamera(camerastar, mode);
-		
+		//if (!(IsMouseButtonDown(MOUSE_BUTTON_RIGHT))) {
+			UpdateCamera(camerastar, mode);
+		//}
+
 		cams.update(GetFrameTime(), IsMouseButtonDown(MOUSE_BUTTON_RIGHT),
 			GetMouseDelta(), GetMouseWheelMove());
 
