@@ -28,9 +28,7 @@ void Game::Run()
 	InputController input;
 
 	std::vector<std::unique_ptr<Projectile>> projectiles;
-	//std::vector<Projectile> projectiles;
-	//projectiles.reserve(MAX_BULLETS);
-	//projectiles.resize(MAX_BULLETS);
+
 	for (int i = 0; i < MAX_BULLETS; ++i)
 	{
 		projectiles.push_back(std::make_unique<StandardProjectile>());
@@ -44,7 +42,7 @@ void Game::Run()
 	int mode = CAMERA_FREE;
 
 	// game loop
-	while (!WindowShouldClose())		// run the loop until the user presses ESCAPE or presses the Close button on the window
+	while (!WindowShouldClose())		
 	{
 		if (bulletCount >= MAX_BULLETS)
 		{
@@ -54,9 +52,6 @@ void Game::Run()
 
 		const LauncherInput inputs = input.captureLauncher();
 
-		//if (IsKeyPressed(KEY_UP)) mode = CAMERA_FREE;
-		//else if (IsKeyPressed(KEY_LEFT)) mode = CAMERA_FIRST_PERSON;
-		//else if (IsKeyPressed(KEY_RIGHT)) mode = CAMERA_ORBITAL;
 		UpdateCamera(camera, mode);
 
 		orbit.update(GetFrameTime(), IsMouseButtonDown(MOUSE_BUTTON_RIGHT),
@@ -74,25 +69,26 @@ void Game::Run()
 
 		const ShotSettings shot = launcher.shotSettings();
 
-		for (auto& p : (projectiles)) if (p->kind() != ProjectileKind::None) p->body().integrate(GetFrameTime());
-		//for (auto& p : projectiles) p.body().integrate(GetFrameTime());
+		for (auto& p : (projectiles)) {
+			if (p->kind() != ProjectileKind::None) p->body().integrate(GetFrameTime());
+			if (p->body().getPosition().y  < 0.0f) {
+				cyclone::Vector3 velocity = p->body().getVelocity();
+				p->body().setVelocity({ velocity.x, velocity.y * -1.f, velocity.z });
+			}
+		}
+
 
 		const bool fireHeld = locked && inputs.shotProj;
 		if (fireHeld)
 		{
 			if (bulletCount < MAX_BULLETS)
 			{
-				//std::unique_ptr<Projectile> ball = std::make_unique<StandardProjectile>(shot);
 
-				//(projectiles[bulletCount]).fire(shot) ;
 				projectiles[bulletCount]->fire(shot) ;
 
 				bulletCount++;
 			}
-			//if (shot.projectileKind == ProjectileKind::Heavy)
-			//	projectiles.push_back(std::make_unique<HeavyProjectile>(shot));
-			//else
-			//	projectiles.push_back(std::make_unique<StandardProjectile>(shot));
+
 		}
 
 		
@@ -102,7 +98,7 @@ void Game::Run()
 			if (projectiles[i]->kind() != ProjectileKind::None)
 			{
 				projectiles[i]->timer += GetFrameTime();
-				//std::cout << "Projectile " << i << " timer: " << projectiles[i]->timer << std::endl;
+
 				if (projectiles[i]->timer > 2.0f)
 				{
 					projectiles[i]->setKind(ProjectileKind::None);
@@ -126,7 +122,7 @@ void Game::Run()
 		DrawSphere(toRaylib(shot.tip), 0.1f, RED);
 
 		for (const auto& p : (projectiles))if (p->kind() != ProjectileKind::None) p->draw();
-		//for (const auto& p : projectiles) p.draw();
+
 
 		EndMode3D();
 
@@ -140,6 +136,5 @@ void Game::Run()
 
 		EndDrawing();
 	}
-	// destroy the window and cleanup the OpenGL context
 	CloseWindow();
 }
