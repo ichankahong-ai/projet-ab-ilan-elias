@@ -53,7 +53,7 @@ void Game::Run()
 
 		const LauncherInput inputs = input.captureLauncher();
 
-		UpdateCamera(camera, mode);
+		UpdateCamera(camerastar, mode);
 
 		cams.update(GetFrameTime(), IsMouseButtonDown(MOUSE_BUTTON_RIGHT),
 			GetMouseDelta(), GetMouseWheelMove());
@@ -80,7 +80,7 @@ void Game::Run()
 		}
 
 
-		const bool fireHeld = locked && inputs.shotProj;
+		const bool fireHeld = locked && inputs.keys[15];
 		if (fireHeld)
 		{
 			if (bulletCount < MAX_BULLETS)
