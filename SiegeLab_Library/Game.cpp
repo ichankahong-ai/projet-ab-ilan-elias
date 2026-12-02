@@ -4,9 +4,10 @@
 #include "raymath.h"
 
 #include "InputController.h"
-#include "Launcher.h"
+//#include "Launcher.h"
 #include "OrbitCamera.hpp" // To implement
 #include "ProjectileType.h"
+#include "Projectile.h"
 #include "RaylibConvert.h"
 
 #define MAX_BULLETS 20
@@ -25,7 +26,8 @@ void Game::Run()
 	Launcher launcher;
 	InputController input;
 
-	std::vector<std::unique_ptr<Projectile>> projectiles[MAX_BULLETS];
+	//std::vector<std::unique_ptr<Projectile>> projectiles[MAX_BULLETS];
+	std::vector<Projectile> projectiles(MAX_BULLETS);
 	int bulletCount = 0;
 
 	bool locked = false;
@@ -56,16 +58,17 @@ void Game::Run()
 
 		const ShotSettings shot = launcher.shotSettings();
 
-		for (auto& p : *(projectiles)) p->body().integrate(GetFrameTime());
+		//for (auto& p : *(projectiles)) p->body().integrate(GetFrameTime());
+		for (auto& p : projectiles) p.body().integrate(GetFrameTime());
 
 		const bool fireHeld = locked && inputs.shotProj;
 		if (fireHeld)
 		{
 			if (bulletCount < MAX_BULLETS)
 			{
-				std::unique_ptr<Projectile> ball = std::make_unique<StandardProjectile>(shot);
+				//std::unique_ptr<Projectile> ball = std::make_unique<StandardProjectile>(shot);
 
-				//projectiles[bulletCount] = ball ;
+				(projectiles[bulletCount]).fire(shot) ;
 
 				bulletCount++;
 			}
@@ -89,7 +92,8 @@ void Game::Run()
 		DrawLine3D(launcherPos, toRaylib(shot.tip), RED);
 		DrawSphere(toRaylib(shot.tip), 0.1f, RED);
 
-		for (const auto& p : *(projectiles)) p->draw();
+		//for (const auto& p : *(projectiles)) p->draw();
+		for (const auto& p : projectiles) p.draw();
 
 		EndMode3D();
 
