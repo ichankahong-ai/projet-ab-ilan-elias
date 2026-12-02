@@ -27,7 +27,15 @@ void Game::Run()
 	InputController input;
 
 	//std::vector<std::unique_ptr<Projectile>> projectiles[MAX_BULLETS];
-	std::vector<Projectile> projectiles(MAX_BULLETS);
+	std::vector<Projectile> projectiles;
+	//projectiles.reserve(MAX_BULLETS);
+	//projectiles.resize(MAX_BULLETS);
+	for (int i = 0; i < MAX_BULLETS; ++i)
+	{
+		projectiles.push_back(StandardProjectile());
+	}
+	
+
 	int bulletCount = 0;
 
 	bool locked = false;
@@ -38,9 +46,9 @@ void Game::Run()
 	{
 		const LauncherInput inputs = input.captureLauncher();
 
-		if (IsKeyPressed(KEY_UP)) mode = CAMERA_FREE;
-		/*else if (IsKeyPressed(KEY_LEFT)) mode = CAMERA_FIRST_PERSON;
-		else if (IsKeyPressed(KEY_RIGHT)) mode = CAMERA_ORBITAL;*/
+		//if (IsKeyPressed(KEY_UP)) mode = CAMERA_FREE;
+		//else if (IsKeyPressed(KEY_LEFT)) mode = CAMERA_FIRST_PERSON;
+		//else if (IsKeyPressed(KEY_RIGHT)) mode = CAMERA_ORBITAL;
 		UpdateCamera(camera, mode);
 
 		orbit.update(GetFrameTime(), IsMouseButtonDown(MOUSE_BUTTON_RIGHT),
@@ -59,7 +67,7 @@ void Game::Run()
 		const ShotSettings shot = launcher.shotSettings();
 
 		//for (auto& p : *(projectiles)) p->body().integrate(GetFrameTime());
-		for (auto& p : projectiles) p.body().integrate(GetFrameTime());
+		//for (auto& p : projectiles) p.body().integrate(GetFrameTime());
 
 		const bool fireHeld = locked && inputs.shotProj;
 		if (fireHeld)
@@ -68,7 +76,7 @@ void Game::Run()
 			{
 				//std::unique_ptr<Projectile> ball = std::make_unique<StandardProjectile>(shot);
 
-				(projectiles[bulletCount]).fire(shot) ;
+				//(projectiles[bulletCount]).fire(shot) ;
 
 				bulletCount++;
 			}
@@ -93,7 +101,7 @@ void Game::Run()
 		DrawSphere(toRaylib(shot.tip), 0.1f, RED);
 
 		//for (const auto& p : *(projectiles)) p->draw();
-		for (const auto& p : projectiles) p.draw();
+		//for (const auto& p : projectiles) p.draw();
 
 		EndMode3D();
 
