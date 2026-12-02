@@ -16,6 +16,11 @@ public:
     cyclone::CollisionSphere& collider() { return sphere_; }
     const cyclone::CollisionSphere& collider() const { return sphere_; }
 
+	ProjectileKind kind() const { return kind_; }
+	void setKind(ProjectileKind kind) { kind_ = kind; }
+
+	float timer{ 0.0f };
+
 protected:
     Projectile();
 
@@ -24,4 +29,5 @@ protected:
 private:
     cyclone::CollisionSphere sphere_;
     ::Color color_{};
+	ProjectileKind kind_{ ProjectileKind::None };
 };

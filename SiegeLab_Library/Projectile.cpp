@@ -34,6 +34,7 @@ void Projectile::fire(const ShotSettings& settings)
     body().clearAccumulators();
     body().setAwake(true);
     body().calculateDerivedData();
+	setKind(settings.projectileKind);
     sphere_.calculateInternals();
 }
 
