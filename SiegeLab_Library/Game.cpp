@@ -4,6 +4,7 @@
 #include "raymath.h"
 
 #include "InputController.h"
+#include "CameraManager.h"
 //#include "Launcher.h"
 #include "OrbitCamera.hpp" // To implement
 #include "ProjectileType.h"
@@ -21,8 +22,8 @@ void Game::Run()
 	// Create the window and OpenGL context
 	InitWindow(800, 600, "Hello Raylib");
 
-	OrbitCamera orbit({ 2.0f, 1.5f, 0.0f }, 12.0f, 90.0f);
-	Camera3D* camera = orbit.getCamerastar();
+	CameraManager cams({ 2.0f, 1.5f, 0.0f }, 12.0f, 90.0f);
+	Camera3D* camerastar = cams.getCamerastar();
 
 	Launcher launcher;
 	InputController input;
@@ -54,15 +55,16 @@ void Game::Run()
 
 		UpdateCamera(camera, mode);
 
-		orbit.update(GetFrameTime(), IsMouseButtonDown(MOUSE_BUTTON_RIGHT),
+		cams.update(GetFrameTime(), IsMouseButtonDown(MOUSE_BUTTON_RIGHT),
 			GetMouseDelta(), GetMouseWheelMove());
 
-		if (inputs.cameraspin) {
+		if (inputs.keys[8]) {
 			locked = !locked;  
 			locked ? EnableCursor(): DisableCursor();
 		}
 		if (locked) { 
-			camera->target = Vector3{ 0.0f, 0.0f, 0.0f };
+			//camera->target = Vector3{ 0.0f, 0.0f, 0.0f };
+			if (!(IsMouseButtonDown(MOUSE_BUTTON_RIGHT))) camerastar->target = Vector3{ -5.0f, 0.0f, 0.0f };
 			launcher.aim(inputs, GetFrameTime());
 		}
 		else { DisableCursor(); }
@@ -112,7 +114,7 @@ void Game::Run()
 		// drawing
 		BeginDrawing();
 		ClearBackground(RAYWHITE);
-		BeginMode3D(orbit.getCamera());
+		BeginMode3D(cams.getCamera());
 		DrawGrid(20, 1.0f);
 		DrawCube({ 0.0f, 0.0f, 0.0f }, 2.0f, 2.0f, 2.0f, RED);
 

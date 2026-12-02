@@ -1,6 +1,7 @@
 #pragma once
 
-#include "CameraManager.h"
+//#include "CameraManager.h"
+#include "OrbitCamera.hpp"
 #include "raylib.h"
 
 class ICameraController
@@ -10,10 +11,11 @@ public:
 
 	void update(float dt, bool clic, Vector2 pos, float zooming);
 
-	Camera3D getCamera() { return manager.getCamera(); };
-	Camera3D* getCamerastar() { return manager.getCamerastar(); };
+	Camera3D getCamera() { return orbit.getCamera(); };
+	Camera3D* getCamerastar() { return orbit.getCamerastar(); };
 private:
-	CameraManager manager;
+	//CameraManager manager;
+	OrbitCamera orbit;
 	Vector2 oldpos = {0,0};
 };
 

@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 #include <numbers>
+#include <vector>
+#include "raylib.h"
 #include "../Cyclone/include/cyclone/core.h"
 
 //struct Vec3
@@ -24,38 +26,44 @@ struct ShotSettings
     //const bool heavy = (shot.projectileKind == ProjectileKind::Heavy);
     //const Vector3 origin = { origin.x, origin.y, origin.z };
 
-    // Bout de la ligne de visée (utilisé seulement pour le dessin du guide)
+    // Bout de la ligne de visÃ©e (utilisÃ© seulement pour le dessin du guide)
     const float length = speed * 0.4f;
     const cyclone::Vector3 tip = origin + direction * length;
 };
 
+
+
 struct LauncherInput
 {
-    //camera base control
-    bool pitchUp = false;
-    bool pitchDown = false;
-    bool cameraForward = false;
-    bool cameraBackward = false;
-    bool yawRight = false;
-    bool yawLeft = false;
-    bool cameraLeanLeft = false;
-    bool cameraLeanRight = false;
+    std::vector<bool> keys = std::vector<bool>(18, false);
+	
+    
 
-    //camera secondary control
-    bool cameraspin = false;
+    ////camera base control
+    //pitchUp
+    //pitchDown
+    //cameraForward
+    //cameraBackward
+    //yawRight
+    //yawLeft
+    //cameraLeanLeft
+    //cameraLeanRight
 
-    //cannon base control
-    bool azimuthNegative = false;
-    bool azimuthPositive = false;
-    bool elevationUp = false;
-    bool elevationDown = false;
-    bool speedUp = false;
-    bool speedDown = false;
-    bool shotProj = false;
+    ////camera secondary control
+    //cameraspin
 
-    //bullet base control
-    bool selectStandard = false;
-    bool selectHeavy = false;
+    ////cannon base control
+    //azimuthNegative
+    //azimuthPositive
+    //elevationUp
+    //elevationDown
+    //speedUp
+    //speedDown
+    //shotProj
+
+    ////bullet base control
+    //selectStandard;
+    //selectHeavy;
 };
 
 class Launcher
@@ -101,7 +109,7 @@ private:
     ProjectileKind kind_ = ProjectileKind::Standard;
 
     float angularRate_ = 66.0f;
-    float speedRate_ = 66.0f;    
+    float speedRate_ = 16.5f;    
 
 
 };
