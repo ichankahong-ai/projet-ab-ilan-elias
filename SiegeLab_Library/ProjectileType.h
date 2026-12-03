@@ -13,7 +13,9 @@ public:
         fire(settings);
     }
 
-    void configurePhysics() override { applyProfile(1.0f, 0.28f, BLUE); }
+    void configurePhysics() override { 
+        applyProfile(1.0f, 0.28f, BLUE);
+    }
 };
 
 class HeavyProjectile final : public Projectile
@@ -27,5 +29,7 @@ public:
         fire(settings);
     }
 
-    void configurePhysics() override { applyProfile(2.0f, 0.36f, DARKPURPLE); }
+    void configurePhysics() override { 
+        applyProfile(2.0f, 0.36f, DARKPURPLE);
+    }
 };
