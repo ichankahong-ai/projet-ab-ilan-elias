@@ -19,8 +19,6 @@ public:
 	ProjectileKind kind() const { return kind_; }
 	void setKind(ProjectileKind kind) { kind_ = kind; }
 
-	float timer{ 0.0f };
-
 protected:
     Projectile();
 

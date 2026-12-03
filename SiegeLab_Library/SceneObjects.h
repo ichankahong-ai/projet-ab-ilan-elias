@@ -31,7 +31,7 @@ public:
     EntityId createEntity(Args&&... args)
     {
         if (pool_.full())
-            return EntityId{};      // rien n'est alloué ni construit
+            return EntityId{};
         return pool_.create(std::make_unique<T>(std::forward<Args>(args)...));
     }
 

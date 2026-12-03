@@ -35,7 +35,7 @@ public:
         const std::uint32_t index = freeHead_;
         Slot& s = slots_[index];
 
-        s.object.emplace(std::forward<Args>(args)...);  // si ça lève, rien n'a changé
+        s.object.emplace(std::forward<Args>(args)...);  
         freeHead_ = s.nextFree;
         ++count_;
         return EntityId{ index, s.generation };

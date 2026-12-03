@@ -6,8 +6,6 @@
 #include "../Cyclone/include/cyclone/core.h"
 #include "raylib.h"
 
-class Physics;
-
 class GameEntity
 {
 public:

@@ -5,13 +5,6 @@
 #include <numbers>
 #include "../Cyclone/include/cyclone/core.h"
 
-//struct Vec3
-//{
-//    float x = 0.0f;
-//    float y = 0.0f;
-//    float z = 0.0f;
-//};
-
 enum class ProjectileKind { Standard, Heavy, None };
 
 struct ShotSettings
@@ -21,10 +14,6 @@ struct ShotSettings
     float speed = 0.0f;
     ProjectileKind projectileKind = ProjectileKind::Standard;
 
-    //const bool heavy = (shot.projectileKind == ProjectileKind::Heavy);
-    //const Vector3 origin = { origin.x, origin.y, origin.z };
-
-    // Bout de la ligne de visée (utilisé seulement pour le dessin du guide)
     const float length = speed * 0.4f;
     const cyclone::Vector3 tip = origin + direction * length;
 };
