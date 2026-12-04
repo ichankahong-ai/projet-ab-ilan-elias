@@ -30,13 +30,6 @@ void Game::Run()
 	InputController input;
 
 	BasicSceneObjects<MAX_BULLETS> scene;
-
-	/*std::vector<std::unique_ptr<Projectile>> projectiles;
-
-	for (int i = 0; i < MAX_BULLETS; ++i)
-	{
-		projectiles.push_back(std::make_unique<StandardProjectile>());
-	}*/
 	
 
 	int bulletCount = 0;
@@ -69,7 +62,6 @@ void Game::Run()
 			locked ? EnableCursor(): DisableCursor();
 		}
 		if (locked) { 
-			//camera->target = Vector3{ 0.0f, 0.0f, 0.0f };
 			if (!(IsMouseButtonDown(MOUSE_BUTTON_RIGHT))) camerastar->target = Vector3{ -5.0f, 0.0f, 0.0f };
 			launcher.aim(inputs, GetFrameTime());
 		}
@@ -91,26 +83,11 @@ void Game::Run()
 		});
 
 		scene.flushRemovals();
-		/*for (auto& p : (projectiles)) {
-			if (p->kind() != ProjectileKind::None) p->body().integrate(GetFrameTime());
-			if (p->body().getPosition().y  < 0.0f) {
-				cyclone::Vector3 velocity = p->body().getVelocity();
-				p->body().setVelocity({ velocity.x, velocity.y * -1.f, velocity.z });
-			}
-		}*/
 
 
 		const bool fireHeld = locked && inputs.keys[15];
 		if (fireHeld)
 		{
-			/*if (bulletCount < MAX_BULLETS)
-			{
-
-				projectiles[bulletCount]->fire(shot) ;
-
-				bulletCount++;
-			}*/
-
 			if (shot.projectileKind == ProjectileKind::None)
 				return;
 
@@ -123,23 +100,6 @@ void Game::Run()
 		if (IsKeyPressed(KEY_R)) scene.clear();
 
 		
-		
-		/*for (int i = 0; i < bulletCount; i++)
-		{
-			if (projectiles[i]->kind() != ProjectileKind::None)
-			{
-				projectiles[i]->timer += GetFrameTime();
-
-				if (projectiles[i]->timer > 2.0f)
-				{
-					projectiles[i]->setKind(ProjectileKind::None);
-					projectiles[i]->timer = 0.0f;
-				}
-			}
-		}*/
-		
-		/*if (IsKeyPressed(KEY_R)) projectiles.clear();*/
-
 		// drawing
 		BeginDrawing();
 		ClearBackground(RAYWHITE);
@@ -152,7 +112,6 @@ void Game::Run()
 		DrawLine3D(launcherPos, toRaylib(shot.tip), RED);
 		DrawSphere(toRaylib(shot.tip), 0.1f, RED);
 
-		//for (const auto& p : (projectiles))if (p->kind() != ProjectileKind::None) p->draw();
 		scene.forEach([](EntityId, GameEntity& e) { e.draw(); });
 
 		EndMode3D();
