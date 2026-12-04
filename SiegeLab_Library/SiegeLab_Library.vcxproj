@@ -160,11 +160,13 @@
     <ClInclude Include="ICameraController.h" />
     <ClInclude Include="InputController.h" />
     <ClInclude Include="Launcher.h" />
+    <ClInclude Include="ObjectPool.h" />
     <ClInclude Include="OrbitCamera.hpp" />
     <ClInclude Include="pch.h" />
     <ClInclude Include="Projectile.h" />
     <ClInclude Include="ProjectileType.h" />
     <ClInclude Include="RaylibConvert.h" />
+    <ClInclude Include="SceneObjects.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="CameraManager.cpp" />

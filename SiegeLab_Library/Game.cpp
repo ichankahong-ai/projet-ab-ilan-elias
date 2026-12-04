@@ -6,13 +6,14 @@
 #include "InputController.h"
 #include "CameraManager.h"
 //#include "Launcher.h"
+#include "SceneObjects.h"
 #include "OrbitCamera.hpp" // To implement
 #include "ProjectileType.h"
 #include "Projectile.h"
 #include "RaylibConvert.h"
 #include <iostream>
 
-#define MAX_BULLETS 20
+#define MAX_BULLETS 300
 
 void Game::Run()
 {
@@ -28,16 +29,21 @@ void Game::Run()
 	Launcher launcher;
 	InputController input;
 
-	std::vector<std::unique_ptr<Projectile>> projectiles;
+	BasicSceneObjects<MAX_BULLETS> scene;
+
+	/*std::vector<std::unique_ptr<Projectile>> projectiles;
 
 	for (int i = 0; i < MAX_BULLETS; ++i)
 	{
 		projectiles.push_back(std::make_unique<StandardProjectile>());
-	}
+	}*/
 	
 
 	int bulletCount = 0;
 	int bulletDisabledCount = 0;
+
+	float age = 0.0f;
+	float lifeTime = 10.0f;
 
 	bool locked = false;
 	int mode = CAMERA_FREE;
@@ -71,31 +77,54 @@ void Game::Run()
 
 		const ShotSettings shot = launcher.shotSettings();
 
-		for (auto& p : (projectiles)) {
+		scene.forEach([&](EntityId id, GameEntity& e) {
+			e.body().integrate(GetFrameTime());
+			if (e.body().getPosition().y < 0.0f) {
+				cyclone::Vector3 velocity = e.body().getVelocity();
+				e.body().setVelocity({ velocity.x, velocity.y * -1.f, velocity.z });
+			}
+
+			e.age(GetFrameTime());
+			if (e.expired())
+				scene.requestRemove(id);
+
+		});
+
+		scene.flushRemovals();
+		/*for (auto& p : (projectiles)) {
 			if (p->kind() != ProjectileKind::None) p->body().integrate(GetFrameTime());
 			if (p->body().getPosition().y  < 0.0f) {
 				cyclone::Vector3 velocity = p->body().getVelocity();
 				p->body().setVelocity({ velocity.x, velocity.y * -1.f, velocity.z });
 			}
-		}
+		}*/
 
 
 		const bool fireHeld = locked && inputs.keys[15];
 		if (fireHeld)
 		{
-			if (bulletCount < MAX_BULLETS)
+			/*if (bulletCount < MAX_BULLETS)
 			{
 
 				projectiles[bulletCount]->fire(shot) ;
 
 				bulletCount++;
-			}
+			}*/
+
+			if (shot.projectileKind == ProjectileKind::None)
+				return;
+
+			const EntityId id = (shot.projectileKind == ProjectileKind::Heavy)
+				? scene.createEntity<HeavyProjectile>(shot)
+				: scene.createEntity<StandardProjectile>(shot);
 
 		}
 
+		if (IsKeyPressed(KEY_R)) scene.clear();
+
 		
 		
-		for (int i = 0; i < bulletCount; i++)
+		/*for (int i = 0; i < bulletCount; i++)
 		{
 			if (projectiles[i]->kind() != ProjectileKind::None)
 			{
@@ -107,9 +136,9 @@ void Game::Run()
 					projectiles[i]->timer = 0.0f;
 				}
 			}
-		}
+		}*/
 		
-		if (IsKeyPressed(KEY_R)) projectiles.clear();
+		/*if (IsKeyPressed(KEY_R)) projectiles.clear();*/
 
 		// drawing
 		BeginDrawing();
@@ -123,8 +152,8 @@ void Game::Run()
 		DrawLine3D(launcherPos, toRaylib(shot.tip), RED);
 		DrawSphere(toRaylib(shot.tip), 0.1f, RED);
 
-		for (const auto& p : (projectiles))if (p->kind() != ProjectileKind::None) p->draw();
-
+		//for (const auto& p : (projectiles))if (p->kind() != ProjectileKind::None) p->draw();
+		scene.forEach([](EntityId, GameEntity& e) { e.draw(); });
 
 		EndMode3D();
 

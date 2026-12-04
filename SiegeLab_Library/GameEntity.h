@@ -29,6 +29,11 @@ public:
     cyclone::RigidBody& body() { return body_; }
     const cyclone::RigidBody& body() const { return body_; }
 
+    void age(float dt) { age_ += dt; }
+    bool expired() const { return lifetime_ > 0.0f && age_ >= lifetime_; }
+
 private:
-    cyclone::RigidBody body_{};        
+    cyclone::RigidBody body_{};     
+    float age_ = 0.0f;
+    float lifetime_ = 2.0f;
 };
