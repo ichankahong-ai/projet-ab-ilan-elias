@@ -38,7 +38,7 @@ public:
         s.object.emplace(std::forward<Args>(args)...);  // si ça lève, rien n'a changé
         freeHead_ = s.nextFree;
         ++count_;
-        return EntityId{ index, s.generation };
+        return EntityId{ index, s.generation }; 
     }
 
     T* get(EntityId id)
