@@ -10,6 +10,7 @@
 #include "OrbitCamera.hpp" // To implement
 #include "ProjectileType.h"
 #include "Projectile.h"
+#include "PhysicsWorld.h"
 #include "RaylibConvert.h"
 #include <iostream>
 
@@ -29,27 +30,25 @@ void Game::Run()
 	Launcher launcher;
 	InputController input;
 
-	BasicSceneObjects<MAX_BULLETS> scene;
-	
+	PhysicsWorld world;
 
-	int bulletCount = 0;
-	int bulletDisabledCount = 0;
+	cyclone::CollisionPlane ground;
+	ground.direction = cyclone::Vector3(0, 1, 0);
+	ground.offset = 0;
+	world.registerPlane(ground);
 
-	float age = 0.0f;
-	float lifeTime = 10.0f;
+	SceneObjects<MAX_BULLETS> scene;
+	scene.SetBeforeDestroy([&world](EntityId id, GameEntity&) { world.unregisterObject(id); });
+
+	constexpr float kFixedDt = 1.0f / 60.0f;
+	float accumulator = 0.0f;
 
 	bool locked = false;
 	int mode = CAMERA_FREE;
 
 	// game loop
-	while (!WindowShouldClose())		
+	while (!WindowShouldClose())
 	{
-		if (bulletCount >= MAX_BULLETS)
-		{
-			bulletCount = 0;
-			bulletDisabledCount = 0;
-		}
-
 		const LauncherInput inputs = input.captureLauncher();
 
 		UpdateCamera(camerastar, mode);
@@ -58,10 +57,10 @@ void Game::Run()
 			GetMouseDelta(), GetMouseWheelMove());
 
 		if (inputs.keys[8]) {
-			locked = !locked;  
-			locked ? EnableCursor(): DisableCursor();
+			locked = !locked;
+			locked ? EnableCursor() : DisableCursor();
 		}
-		if (locked) { 
+		if (locked) {
 			if (!(IsMouseButtonDown(MOUSE_BUTTON_RIGHT))) camerastar->target = Vector3{ -5.0f, 0.0f, 0.0f };
 			launcher.aim(inputs, GetFrameTime());
 		}
@@ -69,37 +68,33 @@ void Game::Run()
 
 		const ShotSettings shot = launcher.shotSettings();
 
-		scene.forEach([&](EntityId id, GameEntity& e) {
-			e.body().integrate(GetFrameTime());
-			if (e.body().getPosition().y < 0.0f) {
-				cyclone::Vector3 velocity = e.body().getVelocity();
-				e.body().setVelocity({ velocity.x, velocity.y * -1.f, velocity.z });
-			}
-
-			e.age(GetFrameTime());
-			if (e.expired())
-				scene.requestRemove(id);
-
-		});
-
-		scene.flushRemovals();
-
-
 		const bool fireHeld = locked && inputs.keys[15];
-		if (fireHeld)
+		if (fireHeld && shot.projectileKind != ProjectileKind::None)
 		{
-			if (shot.projectileKind == ProjectileKind::None)
-				return;
-
 			const EntityId id = (shot.projectileKind == ProjectileKind::Heavy)
-				? scene.createEntity<HeavyProjectile>(shot)
-				: scene.createEntity<StandardProjectile>(shot);
+				? scene.CreateEntity<HeavyProjectile>(shot)
+				: scene.CreateEntity<StandardProjectile>(shot);
 
+			if (GameEntity* entity = scene.Get(id)) entity->registerPhysics(world, id);
 		}
 
-		if (IsKeyPressed(KEY_R)) scene.clear();
+		if (IsKeyPressed(KEY_R)) scene.Clear();  
 
-		
+		accumulator += std::min(GetFrameTime(), 0.25f);
+		while (accumulator >= kFixedDt)
+		{
+			world.step(kFixedDt);
+
+			scene.ForEach([&](EntityId id, GameEntity& e) {
+				e.age(kFixedDt);
+				if (e.expired())
+					scene.RequestRemove(id);
+				});
+			scene.FlushRemovals();
+
+			accumulator -= kFixedDt;
+		}
+
 		// drawing
 		BeginDrawing();
 		ClearBackground(RAYWHITE);
@@ -112,7 +107,7 @@ void Game::Run()
 		DrawLine3D(launcherPos, toRaylib(shot.tip), RED);
 		DrawSphere(toRaylib(shot.tip), 0.1f, RED);
 
-		scene.forEach([](EntityId, GameEntity& e) { e.draw(); });
+		scene.ForEach([](EntityId, GameEntity& e) { e.draw(); });
 
 		EndMode3D();
 
@@ -121,7 +116,7 @@ void Game::Run()
 		DrawText(TextFormat("Vitesse   : %.1f m/s", launcher.speed()), 10, 58, 20, DARKGRAY);
 		DrawText(TextFormat("Projectile: %s", shot.projectileKind == ProjectileKind::Heavy ? "Heavy" : "Standard"), 10, 82, 20, DARKGRAY);
 
-		if (locked){ DrawText("Shoot Mode", 110, 540, 20, RED); }
+		if (locked) { DrawText("Shoot Mode", 110, 540, 20, RED); }
 		else { DrawText("Spectator Mode", 110, 540, 20, GREEN); }
 
 		EndDrawing();

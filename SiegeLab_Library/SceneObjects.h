@@ -1,9 +1,7 @@
 #pragma once
 
 #include <concepts>
-#include <cstddef>
 #include <functional>
-#include <memory>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -11,91 +9,107 @@
 #include "GameEntity.h"
 #include "ObjectPool.h"
 
-template <typename T>
-concept ConcreteEntity = std::derived_from<T, GameEntity> && !std::is_abstract_v<T>;
-
-template <std::size_t Capacity = 2>
-class BasicSceneObjects
+template <int kCapacity = 256>
+class SceneObjects
 {
 public:
-    using BeforeDestroy = std::function<void(GameEntity&)>;
+    using BeforeDestroy = std::function<void(EntityId, GameEntity&)>;
 
-    BasicSceneObjects() = default;
-    ~BasicSceneObjects() { clear(); }   
+    SceneObjects() = default;
+    SceneObjects(const SceneObjects&) = delete;
+    SceneObjects& operator=(const SceneObjects&) = delete;
 
-    BasicSceneObjects(const BasicSceneObjects&) = delete;
-    BasicSceneObjects& operator=(const BasicSceneObjects&) = delete;
+    ~SceneObjects() { Clear(); }
 
-    template <ConcreteEntity T, typename... Args>
-        requires std::constructible_from<T, Args...>
-    EntityId createEntity(Args&&... args)
+    template <typename EntityType, typename... Args>
+        requires(std::derived_from<EntityType, GameEntity>
+    && !std::is_abstract_v<EntityType>
+        && std::constructible_from<EntityType, Args...>)
+        EntityId CreateEntity(Args&&... _args)
     {
-        if (pool_.full())
-            return EntityId{};      // rien n'est alloué ni construit
-        return pool_.create(std::make_unique<T>(std::forward<Args>(args)...));
-    }
-
-    GameEntity* get(EntityId id)
-    {
-        auto* p = pool_.get(id);
-        return p ? p->get() : nullptr;
-    }
-
-    const GameEntity* get(EntityId id) const
-    {
-        const auto* p = pool_.get(id);
-        return p ? p->get() : nullptr;
-    }
-
-    void setBeforeDestroy(BeforeDestroy callback) { beforeDestroy_ = std::move(callback); }
-
-    void requestRemove(EntityId id)
-    {
-        if (pool_.isValid(id))
-            pending_.push_back(id);
-    }
-
-    void flushRemovals()
-    {
-        std::vector<EntityId> toRemove;
-        toRemove.swap(pending_);
-
-        for (EntityId id : toRemove)
+        if (m_pool.IsFull())
         {
-            GameEntity* e = get(id);
-            if (e == nullptr)      
-                continue;
-            if (beforeDestroy_)
-                beforeDestroy_(*e);
-            pool_.destroy(id);
+            return EntityId{};
+        }
+        GameEntity* entity = new EntityType(std::forward<Args>(_args)...);
+        return m_pool.Create(entity);
+    }
+
+    GameEntity* Get(EntityId _id)
+    {
+        GameEntity** entity = m_pool.Get(_id);
+        return entity != nullptr ? *entity : nullptr;
+    }
+
+    const GameEntity* Get(EntityId _id) const
+    {
+        GameEntity* const* entity = m_pool.Get(_id);
+        return entity != nullptr ? *entity : nullptr;
+    }
+
+    void SetBeforeDestroy(BeforeDestroy _callback)
+    {
+        m_before_destroy = std::move(_callback);
+    }
+
+    void RequestRemove(EntityId _id)
+    {
+        if (m_pool.IsValid(_id))
+        {
+            m_pending.push_back(_id);
         }
     }
 
-    void clear()
+    void FlushRemovals()
     {
-        pending_.clear();
-        if (beforeDestroy_)
+        IdList to_remove;
+        to_remove.swap(m_pending);
+        for (const EntityId& id : to_remove)
         {
-            pool_.forEach([this](EntityId, std::unique_ptr<GameEntity>& e)
-                {
-                    beforeDestroy_(*e);
-                });
+            GameEntity* entity = Get(id);
+            if (entity != nullptr)
+            {
+                DestroyEntity(id, entity);
+                m_pool.Destroy(id);
+            }
         }
-        pool_.clear();
     }
 
-    template <typename F>
-    void forEach(F&& f)
+    void Clear()
     {
-        pool_.forEach([&f](EntityId id, std::unique_ptr<GameEntity>& e) { f(id, *e); });
+        m_pending.clear();
+        m_pool.ForEach([this](EntityId _id, GameEntity*& _entity)
+            { DestroyEntity(_id, _entity); });
+        m_pool.Clear();
     }
 
-    bool full() const { return pool_.full(); }
-    std::size_t size() const { return pool_.size(); }
-    static constexpr std::size_t capacity() { return Capacity; }
+    template <typename FunctionType>
+    void ForEach(FunctionType&& _function)
+    {
+        m_pool.ForEach([&_function](EntityId _id, GameEntity*& _entity)
+            { _function(_id, *_entity); });
+    }
+
+    bool IsFull() const { return m_pool.IsFull(); }
+
+    int Size() const { return m_pool.Size(); }
+
+    static int Capacity() { return kCapacity; }
 
 private:
-    ObjectPool<std::unique_ptr<GameEntity>, Capacity> pool_;
-    std::vector<EntityId> pending_;
-    BeforeDestroy beforeDestroy_;
+    using Pool = ObjectPool<GameEntity*, kCapacity>;
+    using IdList = std::vector<EntityId>;
+
+    void DestroyEntity(EntityId _id, GameEntity* _entity)
+    {
+        if (m_before_destroy)
+        {
+            m_before_destroy(_id, *_entity);
+        }
+        delete _entity;
+    }
+
+    Pool m_pool;
+    IdList m_pending;
+    BeforeDestroy m_before_destroy;
 };

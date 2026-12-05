@@ -6,142 +6,165 @@
 #include <optional>
 #include <utility>
 
+constexpr int kNoSlot = -1;
+
 struct EntityId
 {
-    std::uint32_t slot = 0;
+    int slot = 0;
     std::uint32_t generation = 0;
 
-    constexpr bool isNull() const { return generation == 0; }
-    constexpr bool operator==(const EntityId&) const = default;
+    bool operator==(const EntityId&) const = default;
+    bool IsNull() const { return generation == 0; }
 };
 
-template <typename T, std::size_t Capacity>
+template <typename ValueType, int kCapacity>
 class ObjectPool
 {
 public:
-    ObjectPool() { rebuildFreeList(); }
+    ObjectPool()
+    {
+        RebuildFreeList();
+    }
 
     ObjectPool(const ObjectPool&) = delete;
-    ObjectPool& operator=(const ObjectPool&) = delete;
     ObjectPool(ObjectPool&&) = delete;
+    ObjectPool& operator=(const ObjectPool&) = delete;
     ObjectPool& operator=(ObjectPool&&) = delete;
 
     template <typename... Args>
-    EntityId create(Args&&... args)
+    EntityId Create(Args&&... _args)
     {
-        if (freeHead_ == kNone)
+        if (m_free_head == kNoSlot)
+        {
             return EntityId{};
-
-        const std::uint32_t index = freeHead_;
-        Slot& s = slots_[index];
-
-        s.object.emplace(std::forward<Args>(args)...);  // si ça lève, rien n'a changé
-        freeHead_ = s.nextFree;
-        ++count_;
-        return EntityId{ index, s.generation }; 
+        }
+        const int index = m_free_head;
+        Slot& slot = m_slots[index];
+        slot.object.emplace(std::forward<Args>(_args)...);
+        m_free_head = slot.next_free;
+        ++m_count;
+        return EntityId{ index, slot.generation };
     }
 
-    T* get(EntityId id)
+    ValueType* Get(EntityId _id)
     {
-        if (!isValid(id))
-            return nullptr;
-        return &*slots_[id.slot].object;
+        return IsValid(_id) ? &*m_slots[_id.slot].object : nullptr;
     }
 
-    const T* get(EntityId id) const
+    const ValueType* Get(EntityId _id) const
     {
-        if (!isValid(id))
-            return nullptr;
-        return &*slots_[id.slot].object;
+        return IsValid(_id) ? &*m_slots[_id.slot].object : nullptr;
     }
 
-    bool destroy(EntityId id)
+    bool Destroy(EntityId _id)
     {
-        if (!isValid(id))
+        if (!IsValid(_id))
+        {
             return false;
-
-        Slot& s = slots_[id.slot];
-        s.object.reset();
-        bumpGeneration(s);
-        s.nextFree = freeHead_;
-        freeHead_ = id.slot;
-        --count_;
+        }
+        Slot& slot = m_slots[_id.slot];
+        slot.object.reset();
+        BumpGeneration(slot);
+        slot.next_free = m_free_head;
+        m_free_head = _id.slot;
+        --m_count;
         return true;
     }
 
-    template <typename F>
-    void forEach(F&& f)
+    template <typename FunctionType>
+    void ForEach(FunctionType&& _function)
     {
-        for (std::uint32_t i = 0; i < Capacity; ++i)
+        for (int i = 0; i < kCapacity; ++i)
         {
-            if (slots_[i].object.has_value())
-                f(EntityId{ i, slots_[i].generation }, *slots_[i].object);
-        }
-    }
-
-    template <typename F>
-    void forEach(F&& f) const
-    {
-        for (std::uint32_t i = 0; i < Capacity; ++i)
-        {
-            if (slots_[i].object.has_value())
-                f(EntityId{ i, slots_[i].generation }, *slots_[i].object);
-        }
-    }
-
-    void clear()
-    {
-        for (Slot& s : slots_)
-        {
-            if (s.object.has_value())
+            if (m_slots[i].object.has_value())
             {
-                s.object.reset();
-                bumpGeneration(s);
+                _function(EntityId{ i, m_slots[i].generation },
+                    *m_slots[i].object);
             }
         }
-        count_ = 0;
-        rebuildFreeList();
     }
 
-    bool isValid(EntityId id) const
+    template <typename FunctionType>
+    void ForEach(FunctionType&& _function) const
     {
-        if (id.slot >= Capacity)
-            return false;
-
-        const Slot& s = slots_[id.slot];
-        return s.object.has_value() && s.generation == id.generation;
+        for (int i = 0; i < kCapacity; ++i)
+        {
+            if (m_slots[i].object.has_value())
+            {
+                _function(EntityId{ i, m_slots[i].generation },
+                    *m_slots[i].object);
+            }
+        }
     }
 
-    bool full() const { return freeHead_ == kNone; }
-    std::size_t size() const { return count_; }
-    static constexpr std::size_t capacity() { return Capacity; }
+    void Clear()
+    {
+        for (Slot& slot : m_slots)
+        {
+            if (slot.object.has_value())
+            {
+                slot.object.reset();
+                BumpGeneration(slot);
+            }
+        }
+        m_count = 0;
+        RebuildFreeList();
+    }
+
+    bool IsValid(EntityId _id) const
+    {
+        if (_id.slot < 0 || _id.slot >= kCapacity)
+        {
+            return false;
+        }
+        const Slot& slot = m_slots[_id.slot];
+        return slot.object.has_value() && slot.generation == _id.generation;
+    }
+
+    bool IsFull() const
+    {
+        return m_free_head == kNoSlot;
+    }
+
+    int Size() const
+    {
+        return m_count;
+    }
+
+    static int Capacity()
+    {
+        return kCapacity;
+    }
 
 private:
-    static constexpr std::uint32_t kNone = 0xFFFFFFFFu;
-
     struct Slot
     {
-        std::optional<T> object;
+        std::optional<ValueType> object;
         std::uint32_t generation = 1;
-        std::uint32_t nextFree = kNone;
+        int next_free = kNoSlot;
     };
 
-    static void bumpGeneration(Slot& s)
+    using SlotArray = std::array<Slot, kCapacity>;
+
+    static void BumpGeneration(Slot& _slot)
     {
-        if (++s.generation == 0)
-            s.generation = 1;
+        ++_slot.generation;
+        if (_slot.generation == 0)
+        {
+            _slot.generation = 1;
+        }
     }
 
-    void rebuildFreeList()
+    void RebuildFreeList()
     {
-        for (std::uint32_t i = 0; i < Capacity; ++i)
-            slots_[i].nextFree = (i + 1 < Capacity) ? i + 1 : kNone;
-        freeHead_ = 0;
+        for (int i = 0; i < kCapacity; ++i)
+        {
+            m_slots[i].next_free = (i + 1 < kCapacity) ? i + 1 : kNoSlot;
+        }
+        m_free_head = 0;
     }
 
-    std::array<Slot, Capacity> slots_;
-    std::uint32_t freeHead_ = kNone;
-    std::size_t count_ = 0;
+    SlotArray m_slots;
+    int m_free_head = kNoSlot;
+    int m_count = 0;
 };
-
-

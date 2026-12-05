@@ -12,14 +12,13 @@ public:
     void fire(const ShotSettings& settings);
 
     void draw() const override;
+    bool registerPhysics(PhysicsWorld& world, EntityId id) override;
 
     cyclone::CollisionSphere& collider() { return sphere_; }
     const cyclone::CollisionSphere& collider() const { return sphere_; }
 
-	ProjectileKind kind() const { return kind_; }
-	void setKind(ProjectileKind kind) { kind_ = kind; }
-
-	float timer{ 0.0f };
+    ProjectileKind kind() const { return kind_; }
+    void setKind(ProjectileKind kind) { kind_ = kind; }
 
 protected:
     Projectile();
@@ -29,5 +28,5 @@ protected:
 private:
     cyclone::CollisionSphere sphere_;
     ::Color color_{};
-	ProjectileKind kind_{ ProjectileKind::None };
+    ProjectileKind kind_{ ProjectileKind::None };
 };
