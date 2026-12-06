@@ -5,7 +5,7 @@
 class InputController
 {
 public:
-    LauncherInput captureLauncher() const;
+    Input captureLauncher() const;
 
 	const std::vector<int> raylibKeys = {
 		KEY_SPACE,KEY_LEFT_CONTROL,         // pitchUp			// pitchDown

@@ -15,6 +15,7 @@ public:
 
     void configurePhysics() override { 
         applyProfile(1.0f, 0.28f, BLUE);
+        setLifeTime(2.0f);
     }
 };
 
@@ -31,5 +32,6 @@ public:
 
     void configurePhysics() override { 
         applyProfile(2.0f, 0.36f, DARKPURPLE);
+        setLifeTime(2.0f);
     }
 };

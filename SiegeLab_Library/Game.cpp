@@ -10,11 +10,13 @@
 #include "OrbitCamera.hpp" // To implement
 #include "ProjectileType.h"
 #include "Projectile.h"
+#include "BlockType.h"
 #include "PhysicsWorld.h"
+#include "LevelBuilder.h"
 #include "RaylibConvert.h"
 #include <iostream>
 
-#define MAX_BULLETS 300
+#define MAX_BULLETS 30
 
 void Game::Run()
 {
@@ -40,6 +42,9 @@ void Game::Run()
 	SceneObjects<MAX_BULLETS> scene;
 	scene.SetBeforeDestroy([&world](EntityId id, GameEntity&) { world.unregisterObject(id); });
 
+	LevelBuilder levelBuilder;
+	levelBuilder.buildPillarCube(scene, world);
+
 	constexpr float kFixedDt = 1.0f / 60.0f;
 	float accumulator = 0.0f;
 
@@ -49,7 +54,7 @@ void Game::Run()
 	// game loop
 	while (!WindowShouldClose())
 	{
-		const LauncherInput inputs = input.captureLauncher();
+		const Input inputs = input.captureLauncher();
 
 		UpdateCamera(camerastar, mode);
 
@@ -78,7 +83,11 @@ void Game::Run()
 			if (GameEntity* entity = scene.Get(id)) entity->registerPhysics(world, id);
 		}
 
-		if (IsKeyPressed(KEY_R)) scene.Clear();  
+		if (IsKeyPressed(KEY_R))
+		{
+			scene.Clear();
+			levelBuilder.buildPillarCube(scene, world);
+		}
 
 		accumulator += std::min(GetFrameTime(), 0.25f);
 		while (accumulator >= kFixedDt)
@@ -100,7 +109,6 @@ void Game::Run()
 		ClearBackground(RAYWHITE);
 		BeginMode3D(cams.getCamera());
 		DrawGrid(20, 1.0f);
-		DrawCube({ 0.0f, 0.0f, 0.0f }, 2.0f, 2.0f, 2.0f, RED);
 
 		const ::Vector3 launcherPos = toRaylib(shot.origin);
 		DrawSphere(launcherPos, shot.projectileKind == ProjectileKind::Heavy ? 0.36f : 0.28f, shot.projectileKind == ProjectileKind::Heavy ? DARKPURPLE : BLUE);

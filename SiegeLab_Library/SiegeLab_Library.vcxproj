@@ -153,6 +153,8 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="Block.h" />
+    <ClInclude Include="BlockType.h" />
     <ClInclude Include="CameraManager.h" />
     <ClInclude Include="framework.h" />
     <ClInclude Include="Game.h" />
@@ -160,6 +162,7 @@
     <ClInclude Include="ICameraController.h" />
     <ClInclude Include="InputController.h" />
     <ClInclude Include="Launcher.h" />
+    <ClInclude Include="LevelBuilder.h" />
     <ClInclude Include="ObjectPool.h" />
     <ClInclude Include="OrbitCamera.hpp" />
     <ClInclude Include="pch.h" />
@@ -170,6 +173,7 @@
     <ClInclude Include="SceneObjects.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Block.cpp" />
     <ClCompile Include="CameraManager.cpp" />
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="ICameraController.cpp" />

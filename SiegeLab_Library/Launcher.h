@@ -33,7 +33,7 @@ struct ShotSettings
 
 
 
-struct LauncherInput
+struct Input
 {
     std::vector<bool> keys = std::vector<bool>(18, false);
 	
@@ -81,21 +81,32 @@ public:
     {
     }
 
-    void setAzimuthDeg(float deg) { azimuthDeg_ = std::clamp(deg, kMinAzimuthDeg, kMaxAzimuthDeg); }
-    void setElevationDeg(float deg) { elevationDeg_ = std::clamp(deg, kMinElevationDeg, kMaxElevationDeg); }
-    void setSpeed(float speed) { speed_ = std::clamp(speed, kMinSpeed, kMaxSpeed); }
+    void setAzimuthDeg(float deg) {
+        azimuthDeg_ = std::clamp(deg, kMinAzimuthDeg, kMaxAzimuthDeg); 
+    }
+    void setElevationDeg(float deg) { 
+        elevationDeg_ = std::clamp(deg, kMinElevationDeg, kMaxElevationDeg);
+    }
+    void setSpeed(float speed) {
+        speed_ = std::clamp(speed, kMinSpeed, kMaxSpeed); 
+    }
     void setKind(ProjectileKind k) { kind_ = k; }
 
     float azimuthDeg() const { return azimuthDeg_; }
     float elevationDeg() const { return elevationDeg_; }
     float speed() const { return speed_; }
     ProjectileKind kind() const { return kind_; }
-    ShotSettings shotSettings() const { return { origin_, direction(), speed_, kind_ }; }
-    cyclone::Vector3 initialVelocity() const { return { direction().x * speed_, direction().y * speed_, direction().z * speed_ }; }
+    ShotSettings shotSettings() const { 
+        return { origin_, direction(), speed_, kind_ };
+    }
+    cyclone::Vector3 initialVelocity() const { 
+        return { direction().x * speed_, direction().y *
+            speed_, direction().z * speed_ }; 
+    }
 
     void setRates(float angularDegPerSec, float speedPerSec);
 
-    void aim(const LauncherInput& in, float dt);
+    void aim(const Input& in, float dt);
 
     cyclone::Vector3 direction() const;
 

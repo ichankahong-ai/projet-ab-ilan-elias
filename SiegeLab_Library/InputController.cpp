@@ -3,12 +3,9 @@
 #include "raylib.h"
 //#include <vector>
 
-
-
-
-LauncherInput InputController::captureLauncher() const
+Input InputController::captureLauncher() const
 {
-    LauncherInput in;
+    Input in;
 
     in.keys[8] = true;
     in.keys[15] = true;

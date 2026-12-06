@@ -6,7 +6,7 @@ void Launcher::setRates(float angularDegPerSec, float speedPerSec)
     speedRate_ = speedPerSec;
 }
 
-void Launcher::aim(const LauncherInput& in, float dt)
+void Launcher::aim(const Input& in, float dt)
 {
     if (in.keys[10]) setAzimuthDeg(azimuthDeg_ + angularRate_ * dt);
     if (in.keys[9]) setAzimuthDeg(azimuthDeg_ - angularRate_ * dt);
