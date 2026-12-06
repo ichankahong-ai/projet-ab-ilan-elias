@@ -16,10 +16,8 @@
 
 using namespace cyclone;
 
-// Contact implementation
-
-void Contact::setBodyData(RigidBody* one, RigidBody *two,
-                          real friction, real restitution)
+void Contact::setBodyData(RigidBody* one, RigidBody* two,
+    real friction, real restitution)
 {
     Contact::body[0] = one;
     Contact::body[1] = two;
@@ -53,7 +51,7 @@ void Contact::swapBodies()
 {
     contactNormal *= -1;
 
-    RigidBody *temp = body[0];
+    RigidBody* temp = body[0];
     body[0] = body[1];
     body[1] = temp;
 }
@@ -74,36 +72,36 @@ void Contact::calculateContactBasis()
     if (real_abs(contactNormal.x) > real_abs(contactNormal.y))
     {
         // Scaling factor to ensure the results are normalised
-        const real s = (real)1.0f/real_sqrt(contactNormal.z*contactNormal.z +
-            contactNormal.x*contactNormal.x);
+        const real s = (real)1.0f / real_sqrt(contactNormal.z * contactNormal.z +
+            contactNormal.x * contactNormal.x);
 
         // The new X-axis is at right angles to the world Y-axis
-        contactTangent[0].x = contactNormal.z*s;
+        contactTangent[0].x = contactNormal.z * s;
         contactTangent[0].y = 0;
-        contactTangent[0].z = -contactNormal.x*s;
+        contactTangent[0].z = -contactNormal.x * s;
 
         // The new Y-axis is at right angles to the new X- and Z- axes
-        contactTangent[1].x = contactNormal.y*contactTangent[0].x;
-        contactTangent[1].y = contactNormal.z*contactTangent[0].x -
-            contactNormal.x*contactTangent[0].z;
-        contactTangent[1].z = -contactNormal.y*contactTangent[0].x;
+        contactTangent[1].x = contactNormal.y * contactTangent[0].x;
+        contactTangent[1].y = contactNormal.z * contactTangent[0].x -
+            contactNormal.x * contactTangent[0].z;
+        contactTangent[1].z = -contactNormal.y * contactTangent[0].x;
     }
     else
     {
         // Scaling factor to ensure the results are normalised
-        const real s = (real)1.0/real_sqrt(contactNormal.z*contactNormal.z +
-            contactNormal.y*contactNormal.y);
+        const real s = (real)1.0 / real_sqrt(contactNormal.z * contactNormal.z +
+            contactNormal.y * contactNormal.y);
 
         // The new X-axis is at right angles to the world X-axis
         contactTangent[0].x = 0;
-        contactTangent[0].y = -contactNormal.z*s;
-        contactTangent[0].z = contactNormal.y*s;
+        contactTangent[0].y = -contactNormal.z * s;
+        contactTangent[0].z = contactNormal.y * s;
 
         // The new Y-axis is at right angles to the new X- and Z- axes
-        contactTangent[1].x = contactNormal.y*contactTangent[0].z -
-            contactNormal.z*contactTangent[0].y;
-        contactTangent[1].y = -contactNormal.x*contactTangent[0].z;
-        contactTangent[1].z = contactNormal.x*contactTangent[0].y;
+        contactTangent[1].x = contactNormal.y * contactTangent[0].z -
+            contactNormal.z * contactTangent[0].y;
+        contactTangent[1].y = -contactNormal.x * contactTangent[0].z;
+        contactTangent[1].z = contactNormal.x * contactTangent[0].y;
     }
 
     // Make a matrix from the three vectors.
@@ -115,7 +113,7 @@ void Contact::calculateContactBasis()
 
 Vector3 Contact::calculateLocalVelocity(unsigned bodyIndex, real duration)
 {
-    RigidBody *thisBody = body[bodyIndex];
+    RigidBody* thisBody = body[bodyIndex];
 
     // Work out the velocity of the contact point.
     Vector3 velocity =
@@ -154,8 +152,8 @@ void Contact::calculateDesiredDeltaVelocity(real duration)
 
     if (body[0]->getAwake())
     {
-	velocityFromAcc+=
-	    body[0]->getLastFrameAcceleration() * duration * contactNormal;
+        velocityFromAcc +=
+            body[0]->getLastFrameAcceleration() * duration * contactNormal;
     }
 
     if (body[1] && body[1]->getAwake())
@@ -175,9 +173,14 @@ void Contact::calculateDesiredDeltaVelocity(real duration)
     // acceleration velocity.
     desiredDeltaVelocity =
         -contactVelocity.x
-        -thisRestitution * (contactVelocity.x - velocityFromAcc);
+        - thisRestitution * (contactVelocity.x - velocityFromAcc);
 }
 
+
+real Contact::getClosingSpeed() const
+{
+    return -contactVelocity.x;
+}
 
 void Contact::calculateInternals(real duration)
 {
@@ -205,7 +208,7 @@ void Contact::calculateInternals(real duration)
 }
 
 void Contact::applyVelocityChange(Vector3 velocityChange[2],
-                                  Vector3 rotationChange[2])
+    Vector3 rotationChange[2])
 {
     // Get hold of the inverse mass and inverse inertia tensor, both in
     // world coordinates.
@@ -257,7 +260,7 @@ void Contact::applyVelocityChange(Vector3 velocityChange[2],
 }
 
 inline
-Vector3 Contact::calculateFrictionlessImpulse(Matrix3 * inverseInertiaTensor)
+Vector3 Contact::calculateFrictionlessImpulse(Matrix3* inverseInertiaTensor)
 {
     Vector3 impulseContact;
 
@@ -297,7 +300,7 @@ Vector3 Contact::calculateFrictionlessImpulse(Matrix3 * inverseInertiaTensor)
 }
 
 inline
-Vector3 Contact::calculateFrictionImpulse(Matrix3 * inverseInertiaTensor)
+Vector3 Contact::calculateFrictionImpulse(Matrix3* inverseInertiaTensor)
 {
     Vector3 impulseContact;
     real inverseMass = body[0]->getInverseMass();
@@ -357,9 +360,9 @@ Vector3 Contact::calculateFrictionImpulse(Matrix3 * inverseInertiaTensor)
 
     // Check for exceeding friction
     real planarImpulse = real_sqrt(
-        impulseContact.y*impulseContact.y +
-        impulseContact.z*impulseContact.z
-        );
+        impulseContact.y * impulseContact.y +
+        impulseContact.z * impulseContact.z
+    );
     if (planarImpulse > impulseContact.x * friction)
     {
         // We need to use dynamic friction
@@ -367,8 +370,8 @@ Vector3 Contact::calculateFrictionImpulse(Matrix3 * inverseInertiaTensor)
         impulseContact.z /= planarImpulse;
 
         impulseContact.x = deltaVelocity.data[0] +
-            deltaVelocity.data[1]*friction*impulseContact.y +
-            deltaVelocity.data[2]*friction*impulseContact.z;
+            deltaVelocity.data[1] * friction * impulseContact.y +
+            deltaVelocity.data[2] * friction * impulseContact.z;
         impulseContact.x = desiredDeltaVelocity / impulseContact.x;
         impulseContact.y *= friction * impulseContact.x;
         impulseContact.z *= friction * impulseContact.x;
@@ -377,8 +380,8 @@ Vector3 Contact::calculateFrictionImpulse(Matrix3 * inverseInertiaTensor)
 }
 
 void Contact::applyPositionChange(Vector3 linearChange[2],
-                                  Vector3 angularChange[2],
-                                  real penetration)
+    Vector3 angularChange[2],
+    real penetration)
 {
     const real angularLimit = (real)0.2f;
     real angularMove[2];
@@ -422,7 +425,7 @@ void Contact::applyPositionChange(Vector3 linearChange[2],
     {
         // The linear and angular movements required are in proportion to
         // the two inverse inertias.
-        real sign = (i == 0)?1:-1;
+        real sign = (i == 0) ? 1 : -1;
         angularMove[i] =
             sign * penetration * (angularInertia[i] / totalInertia);
         linearMove[i] =
@@ -434,7 +437,7 @@ void Contact::applyPositionChange(Vector3 linearChange[2],
         projection.addScaledVector(
             contactNormal,
             -relativeContactPosition[i].scalarProduct(contactNormal)
-            );
+        );
 
         // Use the small angle approximation for the sine of the angle (i.e.
         // the magnitude would be sine(angularLimit) * projection.magnitude
@@ -510,17 +513,17 @@ void Contact::applyPositionChange(Vector3 linearChange[2],
 // Contact resolver implementation
 
 ContactResolver::ContactResolver(unsigned iterations,
-                                 real velocityEpsilon,
-                                 real positionEpsilon)
+    real velocityEpsilon,
+    real positionEpsilon)
 {
     setIterations(iterations, iterations);
     setEpsilon(velocityEpsilon, positionEpsilon);
 }
 
 ContactResolver::ContactResolver(unsigned velocityIterations,
-                                 unsigned positionIterations,
-                                 real velocityEpsilon,
-                                 real positionEpsilon)
+    unsigned positionIterations,
+    real velocityEpsilon,
+    real positionEpsilon)
 {
     setIterations(velocityIterations);
     setEpsilon(velocityEpsilon, positionEpsilon);
@@ -532,22 +535,22 @@ void ContactResolver::setIterations(unsigned iterations)
 }
 
 void ContactResolver::setIterations(unsigned velocityIterations,
-                                    unsigned positionIterations)
+    unsigned positionIterations)
 {
     ContactResolver::velocityIterations = velocityIterations;
     ContactResolver::positionIterations = positionIterations;
 }
 
 void ContactResolver::setEpsilon(real velocityEpsilon,
-                                 real positionEpsilon)
+    real positionEpsilon)
 {
     ContactResolver::velocityEpsilon = velocityEpsilon;
     ContactResolver::positionEpsilon = positionEpsilon;
 }
 
-void ContactResolver::resolveContacts(Contact *contacts,
-                                      unsigned numContacts,
-                                      real duration)
+void ContactResolver::resolveContacts(Contact* contacts,
+    unsigned numContacts,
+    real duration)
 {
     // Make sure we have something to do.
     if (numContacts == 0) return;
@@ -555,6 +558,8 @@ void ContactResolver::resolveContacts(Contact *contacts,
 
     // Prepare the contacts for processing
     prepareContacts(contacts, numContacts, duration);
+
+    if (observer) observer->onContactsPrepared(contacts, numContacts);
 
     // Resolve the interpenetration problems with the contacts.
     adjustPositions(contacts, numContacts, duration);
@@ -564,21 +569,21 @@ void ContactResolver::resolveContacts(Contact *contacts,
 }
 
 void ContactResolver::prepareContacts(Contact* contacts,
-                                      unsigned numContacts,
-                                      real duration)
+    unsigned numContacts,
+    real duration)
 {
     // Generate contact velocity and axis information.
     Contact* lastContact = contacts + numContacts;
-    for (Contact* contact=contacts; contact < lastContact; contact++)
+    for (Contact* contact = contacts; contact < lastContact; contact++)
     {
         // Calculate the internal contact data (inertia, basis, etc).
         contact->calculateInternals(duration);
     }
 }
 
-void ContactResolver::adjustVelocities(Contact *c,
-                                       unsigned numContacts,
-                                       real duration)
+void ContactResolver::adjustVelocities(Contact* c,
+    unsigned numContacts,
+    real duration)
 {
     Vector3 velocityChange[2], rotationChange[2];
     Vector3 deltaVel;
@@ -628,7 +633,7 @@ void ContactResolver::adjustVelocities(Contact *c,
                         // with the second body in a contact.
                         c[i].contactVelocity +=
                             c[i].contactToWorld.transformTranspose(deltaVel)
-                            * (b?-1:1);
+                            * (b ? -1 : 1);
                         c[i].calculateDesiredDeltaVelocity(duration);
                     }
                 }
@@ -638,11 +643,11 @@ void ContactResolver::adjustVelocities(Contact *c,
     }
 }
 
-void ContactResolver::adjustPositions(Contact *c,
-                                      unsigned numContacts,
-                                      real duration)
+void ContactResolver::adjustPositions(Contact* c,
+    unsigned numContacts,
+    real duration)
 {
-    unsigned i,index;
+    unsigned i, index;
     Vector3 linearChange[2], angularChange[2];
     real max;
     Vector3 deltaPosition;
@@ -654,7 +659,7 @@ void ContactResolver::adjustPositions(Contact *c,
         // Find biggest penetration
         max = positionEpsilon;
         index = numContacts;
-        for (i=0; i<numContacts; i++)
+        for (i = 0; i < numContacts; i++)
         {
             if (c[i].penetration > max)
             {
@@ -696,7 +701,7 @@ void ContactResolver::adjustPositions(Contact *c,
                         // subtracting the resolution)..
                         c[i].penetration +=
                             deltaPosition.scalarProduct(c[i].contactNormal)
-                            * (b?1:-1);
+                            * (b ? 1 : -1);
                     }
                 }
             }

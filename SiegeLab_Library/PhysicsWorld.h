@@ -5,6 +5,8 @@
 #include "cyclone/body.h"
 #include "cyclone/collide_fine.h"
 #include "cyclone/contacts.h"
+#include "CollisionEventDispatcher.h"
+#include "CollisionEventGenerator.h"
 #include "ObjectPool.h"
 
 enum class ShapeKind { Sphere, Box };
@@ -30,9 +32,10 @@ struct StepReport
 {
     int contactCount = 0;
     bool coverageComplete = true;
+    int eventCount = 0;
 };
 
-class PhysicsWorld
+class PhysicsWorld : private cyclone::ContactObserver
 {
 public:
     PhysicsWorld();
@@ -50,7 +53,17 @@ public:
     StepReport step(cyclone::real dt);
     void reset();  
 
+    bool subscribe(ICollisionListener& listener);
+    bool unsubscribe(ICollisionListener& listener);
+    void clearSubscriptions();
+    void clearPairHistory();
+    int openEpisodeCount() const { return generator_.openEpisodeCount(); }
+
 private:
+    void onContactsPrepared(const cyclone::Contact* contacts,
+        unsigned numContacts) override;
+    EntityId idForBody(const cyclone::RigidBody* body) const;
+
     bool add(const PhysicsRegistration& entry);
     void integrateBodies(cyclone::real dt);
     void refreshBodies();
@@ -67,4 +80,9 @@ private:
     std::vector<cyclone::Contact> contacts_;
     cyclone::CollisionData data_{};
     cyclone::ContactResolver resolver_;
+
+    std::vector<ContactSnapshot> snapshots_;
+    std::vector<CollisionEvent> events_;
+    CollisionEventGenerator generator_;
+    CollisionEventDispatcher dispatcher_;
 };

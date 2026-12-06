@@ -1,6 +1,7 @@
 #include "PhysicsWorld.h"
 
 #include <cstddef>
+#include <utility>
 
 namespace siege::physics
 {
@@ -35,6 +36,7 @@ PhysicsWorld::PhysicsWorld(const PhysicsSettings& settings)
     data_.friction = settings.friction;
     data_.restitution = settings.restitution;
     data_.tolerance = static_cast<cyclone::real>(0.1);
+    resolver_.setObserver(this);
 }
 
 bool PhysicsWorld::registerSphere(EntityId id, cyclone::RigidBody* body,
@@ -75,6 +77,7 @@ bool PhysicsWorld::unregisterObject(EntityId id)
 {
     const std::size_t removed = std::erase_if(registrations_,
         [id](const PhysicsRegistration& e) { return e.id == id; });
+    generator_.removeObject(id);   // oublie l'historique de ses paires
     return removed > 0;
 }
 
@@ -82,6 +85,61 @@ void PhysicsWorld::reset()
 {
     registrations_.clear();
     planes_.clear();
+    snapshots_.clear();
+    events_.clear();
+    generator_.clear();
+}
+
+bool PhysicsWorld::subscribe(ICollisionListener& listener)
+{
+    return dispatcher_.subscribe(listener);
+}
+
+bool PhysicsWorld::unsubscribe(ICollisionListener& listener)
+{
+    return dispatcher_.unsubscribe(listener);
+}
+
+void PhysicsWorld::clearSubscriptions()
+{
+    dispatcher_.clear();
+}
+
+void PhysicsWorld::clearPairHistory()
+{
+    generator_.clear();
+}
+
+EntityId PhysicsWorld::idForBody(const cyclone::RigidBody* body) const
+{
+    for (const PhysicsRegistration& entry : registrations_)
+    {
+        if (entry.bodyPtr == body) return entry.id;
+    }
+    return EntityId{};   // sol (ou corps inconnu)
+}
+
+void PhysicsWorld::onContactsPrepared(const cyclone::Contact* contacts,
+    unsigned numContacts)
+{
+    for (unsigned i = 0; i < numContacts; ++i)
+    {
+        const cyclone::Contact& contact = contacts[i];
+        ContactSnapshot snap;
+        snap.a = idForBody(contact.body[0]);
+        snap.b = (contact.body[1] != nullptr)
+            ? idForBody(contact.body[1]) : EntityId{};
+        snap.point = contact.contactPoint;
+        snap.normal = contact.contactNormal;   // orientée vers body[0]
+        snap.closingSpeed = contact.getClosingSpeed();
+        if (snap.a.IsNull() && snap.b.IsNull()) continue;
+        if (snap.a.IsNull())   // a doit être une vraie entité
+        {
+            std::swap(snap.a, snap.b);
+            snap.normal = snap.normal * static_cast<cyclone::real>(-1);
+        }
+        snapshots_.push_back(snap);
+    }
 }
 
 StepReport PhysicsWorld::step(cyclone::real dt)
@@ -89,6 +147,7 @@ StepReport PhysicsWorld::step(cyclone::real dt)
     StepReport report;
     if (dt <= 0) return report;
 
+    snapshots_.clear();
     integrateBodies(dt);
     refreshColliders();
     data_.reset(static_cast<unsigned>(contacts_.size()));
@@ -99,6 +158,11 @@ StepReport PhysicsWorld::step(cyclone::real dt)
 
     refreshBodies();
     refreshColliders();
+
+    events_.clear();
+    generator_.generate(snapshots_, report.coverageComplete, events_);
+    report.eventCount = static_cast<int>(events_.size());
+    dispatcher_.publish(events_);   // copie, après la résolution
     return report;
 }
 
@@ -159,7 +223,7 @@ void PhysicsWorld::detectPair(const PhysicsRegistration& a,
         Detector::sphereAndSphere(sp::asSphere(a), sp::asSphere(b), &data_);
     else if (a.kind == ShapeKind::Box && b.kind == ShapeKind::Box)
         Detector::boxAndBox(sp::asBox(a), sp::asBox(b), &data_);
-    else if (a.kind == ShapeKind::Box) 
+    else if (a.kind == ShapeKind::Box)
         Detector::boxAndSphere(sp::asBox(a), sp::asSphere(b), &data_);
     else
         Detector::boxAndSphere(sp::asBox(b), sp::asSphere(a), &data_);
@@ -183,7 +247,6 @@ void PhysicsWorld::detectPlane(const PhysicsRegistration& entry,
     }
     const unsigned used = cyclone::CollisionDetector::boxAndHalfSpace(
         siege::physics::asBox(entry), plane, &data_);
-    if (used > 0 && data_.contactsLeft == left) data_.addContacts(used);
     if (left < 8 && static_cast<int>(used) == left)
         report.coverageComplete = false;
 }

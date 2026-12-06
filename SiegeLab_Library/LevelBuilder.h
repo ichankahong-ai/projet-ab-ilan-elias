@@ -31,6 +31,21 @@ public:
         return LevelIds{};
     }
 
+    template <int kCapacity>
+    EntityId buildCage(SceneObjects<kCapacity>& scene,
+        PhysicsWorld& world) const
+    {
+        const EntityId id = scene.template CreateEntity<CageBlock>(
+            cyclone::Vector3(3.6, 0.65, 0));
+        if (!id.IsNull() && registerBlock(scene, world, id))
+        {
+            return id;
+        }
+        scene.RequestRemove(id);
+        scene.FlushRemovals();
+        return EntityId{};
+    }
+
 private:
     template <int kCapacity>
     static bool registerBlock(SceneObjects<kCapacity>& scene, PhysicsWorld& world, EntityId id)

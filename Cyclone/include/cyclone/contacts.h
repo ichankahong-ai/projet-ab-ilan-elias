@@ -10,19 +10,19 @@
  * software licence.
  */
 
-/**
- * @file
- *
- * This file contains the contact resolution system for cyclone,
- * although it is called the contact resolution system, it handles
- * collisions, contacts (sliding and resting), and constraints (such
- * as joints).
- *
- * The resolver uses an iterative satisfaction algorithm; it loops
- * through each contact and tries to resolve it. This is a very fast
- * algorithm but can be unstable when the contacts are highly
- * inter-related.
- */
+ /**
+  * @file
+  *
+  * This file contains the contact resolution system for cyclone,
+  * although it is called the contact resolution system, it handles
+  * collisions, contacts (sliding and resting), and constraints (such
+  * as joints).
+  *
+  * The resolver uses an iterative satisfaction algorithm; it loops
+  * through each contact and tries to resolve it. This is a very fast
+  * algorithm but can be unstable when the contacts are highly
+  * inter-related.
+  */
 #ifndef CYCLONE_CONTACTS_H
 #define CYCLONE_CONTACTS_H
 
@@ -104,8 +104,10 @@ namespace cyclone {
          * Sets the data that doesn't normally depend on the position
          * of the contact (i.e. the bodies, and their material properties).
          */
-        void setBodyData(RigidBody* one, RigidBody *two,
-                         real friction, real restitution);
+        void setBodyData(RigidBody* one, RigidBody* two,
+            real friction, real restitution);
+
+        real getClosingSpeed() const;
 
     protected:
 
@@ -181,23 +183,23 @@ namespace cyclone {
          * Applies an impulse to the given body, returning the
          * change in velocities.
          */
-        void applyImpulse(const Vector3 &impulse, RigidBody *body,
-                          Vector3 *velocityChange, Vector3 *rotationChange);
+        void applyImpulse(const Vector3& impulse, RigidBody* body,
+            Vector3* velocityChange, Vector3* rotationChange);
 
         /**
          * Performs an inertia-weighted impulse based resolution of this
          * contact alone.
          */
         void applyVelocityChange(Vector3 velocityChange[2],
-                                 Vector3 rotationChange[2]);
+            Vector3 rotationChange[2]);
 
         /**
          * Performs an inertia weighted penetration resolution of this
          * contact alone.
          */
         void applyPositionChange(Vector3 linearChange[2],
-                                 Vector3 angularChange[2],
-                                 real penetration);
+            Vector3 angularChange[2],
+            real penetration);
 
         /**
          * Calculates the impulse needed to resolve this contact,
@@ -206,7 +208,7 @@ namespace cyclone {
          * save calculation time: the calling function has access to
          * these anyway.
          */
-        Vector3 calculateFrictionlessImpulse(Matrix3 *inverseInertiaTensor);
+        Vector3 calculateFrictionlessImpulse(Matrix3* inverseInertiaTensor);
 
         /**
          * Calculates the impulse needed to resolve this contact,
@@ -215,7 +217,15 @@ namespace cyclone {
          * object - is specified to save calculation time: the calling
          * function has access to these anyway.
          */
-        Vector3 calculateFrictionImpulse(Matrix3 *inverseInertiaTensor);
+        Vector3 calculateFrictionImpulse(Matrix3* inverseInertiaTensor);
+    };
+
+    class ContactObserver
+    {
+    public:
+        virtual ~ContactObserver() {}
+        virtual void onContactsPrepared(const Contact* contacts,
+            unsigned numContacts) = 0;
     };
 
     /**
@@ -318,14 +328,16 @@ namespace cyclone {
          */
         bool validSettings;
 
+        ContactObserver* observer = 0;
+
     public:
         /**
          * Creates a new contact resolver with the given number of iterations
          * per resolution call, and optional epsilon values.
          */
         ContactResolver(unsigned iterations,
-            real velocityEpsilon=(real)0.01,
-            real positionEpsilon=(real)0.01);
+            real velocityEpsilon = (real)0.01,
+            real positionEpsilon = (real)0.01);
 
         /**
          * Creates a new contact resolver with the given number of iterations
@@ -333,8 +345,13 @@ namespace cyclone {
          */
         ContactResolver(unsigned velocityIterations,
             unsigned positionIterations,
-            real velocityEpsilon=(real)0.01,
-            real positionEpsilon=(real)0.01);
+            real velocityEpsilon = (real)0.01,
+            real positionEpsilon = (real)0.01);
+
+        void setObserver(ContactObserver* newObserver)
+        {
+            observer = newObserver;
+        }
 
         /**
          * Returns true if the resolver has valid settings and is ready to go.
@@ -342,16 +359,16 @@ namespace cyclone {
         bool isValid()
         {
             return (velocityIterations > 0) &&
-                   (positionIterations > 0) &&
-                   (positionEpsilon >= 0.0f) &&
-                   (positionEpsilon >= 0.0f);
+                (positionIterations > 0) &&
+                (positionEpsilon >= 0.0f) &&
+                (positionEpsilon >= 0.0f);
         }
 
         /**
          * Sets the number of iterations for each resolution stage.
          */
         void setIterations(unsigned velocityIterations,
-                           unsigned positionIterations);
+            unsigned positionIterations);
 
         /**
          * Sets the number of iterations for both resolution stages.
@@ -362,7 +379,7 @@ namespace cyclone {
          * Sets the tolerance value for both velocity and position.
          */
         void setEpsilon(real velocityEpsilon,
-                        real positionEpsilon);
+            real positionEpsilon);
 
         /**
          * Resolves a set of contacts for both penetration and velocity.
@@ -390,7 +407,7 @@ namespace cyclone {
          * @param duration The duration of the previous integration step.
          * This is used to compensate for forces applied.
          */
-        void resolveContacts(Contact *contactArray,
+        void resolveContacts(Contact* contactArray,
             unsigned numContacts,
             real duration);
 
@@ -400,14 +417,14 @@ namespace cyclone {
          * internal data is configured correctly and the correct set of bodies
          * is made alive.
          */
-        void prepareContacts(Contact *contactArray, unsigned numContacts,
+        void prepareContacts(Contact* contactArray, unsigned numContacts,
             real duration);
 
         /**
          * Resolves the velocity issues with the given array of constraints,
          * using the given number of iterations.
          */
-        void adjustVelocities(Contact *contactArray,
+        void adjustVelocities(Contact* contactArray,
             unsigned numContacts,
             real duration);
 
@@ -415,7 +432,7 @@ namespace cyclone {
          * Resolves the positional issues with the given array of constraints,
          * using the given number of iterations.
          */
-        void adjustPositions(Contact *contacts,
+        void adjustPositions(Contact* contacts,
             unsigned numContacts,
             real duration);
     };
@@ -435,7 +452,7 @@ namespace cyclone {
          * to. The method returns the number of contacts that have
          * been written.
          */
-        virtual unsigned addContact(Contact *contact, unsigned limit) const = 0;
+        virtual unsigned addContact(Contact* contact, unsigned limit) const = 0;
     };
 
 } // namespace cyclone

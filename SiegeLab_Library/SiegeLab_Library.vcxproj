@@ -156,6 +156,10 @@
     <ClInclude Include="Block.h" />
     <ClInclude Include="BlockType.h" />
     <ClInclude Include="CameraManager.h" />
+    <ClInclude Include="CollisionEventDispatcher.h" />
+    <ClInclude Include="CollisionEventGenerator.h" />
+    <ClInclude Include="CollisionEvents.h" />
+    <ClInclude Include="DamageSystem.h" />
     <ClInclude Include="framework.h" />
     <ClInclude Include="Game.h" />
     <ClInclude Include="GameEntity.h" />
@@ -175,6 +179,8 @@
   <ItemGroup>
     <ClCompile Include="Block.cpp" />
     <ClCompile Include="CameraManager.cpp" />
+    <ClCompile Include="CollisionEventDispatcher.cpp" />
+    <ClCompile Include="CollisionEventGenerator.cpp" />
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="ICameraController.cpp" />
     <ClCompile Include="InputController.cpp" />

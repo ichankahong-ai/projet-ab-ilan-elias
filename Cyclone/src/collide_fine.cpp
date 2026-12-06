@@ -24,8 +24,8 @@ void CollisionPrimitive::calculateInternals()
 }
 
 bool IntersectionTests::sphereAndHalfSpace(
-    const CollisionSphere &sphere,
-    const CollisionPlane &plane)
+    const CollisionSphere& sphere,
+    const CollisionPlane& plane)
 {
     // Find the distance from the origin
     real ballDistance =
@@ -38,21 +38,21 @@ bool IntersectionTests::sphereAndHalfSpace(
 }
 
 bool IntersectionTests::sphereAndSphere(
-    const CollisionSphere &one,
-    const CollisionSphere &two)
+    const CollisionSphere& one,
+    const CollisionSphere& two)
 {
     // Find the vector between the objects
     Vector3 midline = one.getAxis(3) - two.getAxis(3);
 
     // See if it is large enough.
     return midline.squareMagnitude() <
-        (one.radius+two.radius)*(one.radius+two.radius);
+        (one.radius + two.radius) * (one.radius + two.radius);
 }
 
 static inline real transformToAxis(
-    const CollisionBox &box,
-    const Vector3 &axis
-    )
+    const CollisionBox& box,
+    const Vector3& axis
+)
 {
     return
         box.halfSize.x * real_abs(axis * box.getAxis(0)) +
@@ -67,11 +67,11 @@ static inline real transformToAxis(
  * points, to avoid having to recalculate it each time.
  */
 static inline bool overlapOnAxis(
-    const CollisionBox &one,
-    const CollisionBox &two,
-    const Vector3 &axis,
-    const Vector3 &toCentre
-    )
+    const CollisionBox& one,
+    const CollisionBox& two,
+    const Vector3& axis,
+    const Vector3& toCentre
+)
 {
     // Project the half-size of one onto axis
     real oneProject = transformToAxis(one, axis);
@@ -89,9 +89,9 @@ static inline bool overlapOnAxis(
 #define TEST_OVERLAP(axis) overlapOnAxis(one, two, (axis), toCentre)
 
 bool IntersectionTests::boxAndBox(
-    const CollisionBox &one,
-    const CollisionBox &two
-    )
+    const CollisionBox& one,
+    const CollisionBox& two
+)
 {
     // Find the vector between the two centres
     Vector3 toCentre = two.getAxis(3) - one.getAxis(3);
@@ -117,14 +117,14 @@ bool IntersectionTests::boxAndBox(
         TEST_OVERLAP(one.getAxis(2) % two.getAxis(0)) &&
         TEST_OVERLAP(one.getAxis(2) % two.getAxis(1)) &&
         TEST_OVERLAP(one.getAxis(2) % two.getAxis(2))
-    );
+        );
 }
 #undef TEST_OVERLAP
 
 bool IntersectionTests::boxAndHalfSpace(
-    const CollisionBox &box,
-    const CollisionPlane &plane
-    )
+    const CollisionBox& box,
+    const CollisionPlane& plane
+)
 {
     // Work out the projected radius of the box onto the plane direction
     real projectedRadius = transformToAxis(box, plane.direction);
@@ -140,10 +140,10 @@ bool IntersectionTests::boxAndHalfSpace(
 }
 
 unsigned CollisionDetector::sphereAndTruePlane(
-    const CollisionSphere &sphere,
-    const CollisionPlane &plane,
-    CollisionData *data
-    )
+    const CollisionSphere& sphere,
+    const CollisionPlane& plane,
+    CollisionData* data
+)
 {
     // Make sure we have contacts
     if (data->contactsLeft <= 0) return 0;
@@ -155,7 +155,7 @@ unsigned CollisionDetector::sphereAndTruePlane(
     real centreDistance = plane.direction * position - plane.offset;
 
     // Check if we're within radius
-    if (centreDistance*centreDistance > sphere.radius*sphere.radius)
+    if (centreDistance * centreDistance > sphere.radius * sphere.radius)
     {
         return 0;
     }
@@ -183,10 +183,10 @@ unsigned CollisionDetector::sphereAndTruePlane(
 }
 
 unsigned CollisionDetector::sphereAndHalfSpace(
-    const CollisionSphere &sphere,
-    const CollisionPlane &plane,
-    CollisionData *data
-    )
+    const CollisionSphere& sphere,
+    const CollisionPlane& plane,
+    CollisionData* data
+)
 {
     // Make sure we have contacts
     if (data->contactsLeft <= 0) return 0;
@@ -215,10 +215,10 @@ unsigned CollisionDetector::sphereAndHalfSpace(
 }
 
 unsigned CollisionDetector::sphereAndSphere(
-    const CollisionSphere &one,
-    const CollisionSphere &two,
-    CollisionData *data
-    )
+    const CollisionSphere& one,
+    const CollisionSphere& two,
+    CollisionData* data
+)
 {
     // Make sure we have contacts
     if (data->contactsLeft <= 0) return 0;
@@ -232,19 +232,19 @@ unsigned CollisionDetector::sphereAndSphere(
     real size = midline.magnitude();
 
     // See if it is large enough.
-    if (size <= 0.0f || size >= one.radius+two.radius)
+    if (size <= 0.0f || size >= one.radius + two.radius)
     {
         return 0;
     }
 
     // We manually create the normal, because we have the
     // size to hand.
-    Vector3 normal = midline * (((real)1.0)/size);
+    Vector3 normal = midline * (((real)1.0) / size);
 
     Contact* contact = data->contacts;
     contact->contactNormal = normal;
     contact->contactPoint = positionOne + midline * (real)0.5;
-    contact->penetration = (one.radius+two.radius - size);
+    contact->penetration = (one.radius + two.radius - size);
     contact->setBodyData(one.body, two.body,
         data->friction, data->restitution);
 
@@ -263,11 +263,11 @@ unsigned CollisionDetector::sphereAndSphere(
  * points, to avoid having to recalculate it each time.
  */
 static inline real penetrationOnAxis(
-    const CollisionBox &one,
-    const CollisionBox &two,
-    const Vector3 &axis,
-    const Vector3 &toCentre
-    )
+    const CollisionBox& one,
+    const CollisionBox& two,
+    const Vector3& axis,
+    const Vector3& toCentre
+)
 {
     // Project the half-size of one onto axis
     real oneProject = transformToAxis(one, axis);
@@ -283,16 +283,16 @@ static inline real penetrationOnAxis(
 
 
 static inline bool tryAxis(
-    const CollisionBox &one,
-    const CollisionBox &two,
+    const CollisionBox& one,
+    const CollisionBox& two,
     Vector3 axis,
     const Vector3& toCentre,
     unsigned index,
 
     // These values may be updated
     real& smallestPenetration,
-    unsigned &smallestCase
-    )
+    unsigned& smallestCase
+)
 {
     // Make sure we have a normalized axis, and don't check almost parallel axes
     if (axis.squareMagnitude() < 0.0001) return true;
@@ -309,13 +309,13 @@ static inline bool tryAxis(
 }
 
 void fillPointFaceBoxBox(
-    const CollisionBox &one,
-    const CollisionBox &two,
-    const Vector3 &toCentre,
-    CollisionData *data,
+    const CollisionBox& one,
+    const CollisionBox& two,
+    const Vector3& toCentre,
+    CollisionData* data,
     unsigned best,
     real pen
-    )
+)
 {
     // This method is called when we know that a vertex from
     // box two is in contact with box one.
@@ -347,11 +347,11 @@ void fillPointFaceBoxBox(
 }
 
 static inline Vector3 contactPoint(
-    const Vector3 &pOne,
-    const Vector3 &dOne,
+    const Vector3& pOne,
+    const Vector3& dOne,
     real oneSize,
-    const Vector3 &pTwo,
-    const Vector3 &dTwo,
+    const Vector3& pTwo,
+    const Vector3& dTwo,
     real twoSize,
 
     // If this is true, and the contact point is outside
@@ -375,7 +375,7 @@ static inline Vector3 contactPoint(
 
     // Zero denominator indicates parrallel lines
     if (real_abs(denom) < 0.0001f) {
-        return useOne?pOne:pTwo;
+        return useOne ? pOne : pTwo;
     }
 
     mua = (dpOneTwo * dpStaTwo - smTwo * dpStaOne) / denom;
@@ -390,7 +390,7 @@ static inline Vector3 contactPoint(
         mub > twoSize ||
         mub < -twoSize)
     {
-        return useOne?pOne:pTwo;
+        return useOne ? pOne : pTwo;
     }
     else
     {
@@ -407,10 +407,10 @@ static inline Vector3 contactPoint(
     if (!tryAxis(one, two, (axis), toCentre, (index), pen, best)) return 0;
 
 unsigned CollisionDetector::boxAndBox(
-    const CollisionBox &one,
-    const CollisionBox &two,
-    CollisionData *data
-    )
+    const CollisionBox& one,
+    const CollisionBox& two,
+    CollisionData* data
+)
 {
     //if (!IntersectionTests::boxAndBox(one, two)) return 0;
 
@@ -466,7 +466,7 @@ unsigned CollisionDetector::boxAndBox(
         // We use the same algorithm as above, but swap around
         // one and two (and therefore also the vector between their
         // centres).
-        fillPointFaceBoxBox(two, one, toCentre*-1.0f, data, best-3, pen);
+        fillPointFaceBoxBox(two, one, toCentre * -1.0f, data, best - 3, pen);
         data->addContacts(1);
         return 1;
     }
@@ -513,7 +513,7 @@ unsigned CollisionDetector::boxAndBox(
             ptOnOneEdge, oneAxis, one.halfSize[oneAxisIndex],
             ptOnTwoEdge, twoAxis, two.halfSize[twoAxisIndex],
             bestSingleAxis > 2
-            );
+        );
 
         // We can fill the contact.
         Contact* contact = data->contacts;
@@ -534,10 +534,10 @@ unsigned CollisionDetector::boxAndBox(
 
 
 unsigned CollisionDetector::boxAndPoint(
-    const CollisionBox &box,
-    const Vector3 &point,
-    CollisionData *data
-    )
+    const CollisionBox& box,
+    const Vector3& point,
+    CollisionData* data
+)
 {
     // Transform the point into box coordinates
     Vector3 relPt = box.transform.transformInverse(point);
@@ -548,14 +548,14 @@ unsigned CollisionDetector::boxAndPoint(
     // penetration is least deep.
     real min_depth = box.halfSize.x - real_abs(relPt.x);
     if (min_depth < 0) return 0;
-    normal = box.getAxis(0) * ((relPt.x < 0)?-1:1);
+    normal = box.getAxis(0) * ((relPt.x < 0) ? -1 : 1);
 
     real depth = box.halfSize.y - real_abs(relPt.y);
     if (depth < 0) return 0;
     else if (depth < min_depth)
     {
         min_depth = depth;
-        normal = box.getAxis(1) * ((relPt.y < 0)?-1:1);
+        normal = box.getAxis(1) * ((relPt.y < 0) ? -1 : 1);
     }
 
     depth = box.halfSize.z - real_abs(relPt.z);
@@ -563,7 +563,7 @@ unsigned CollisionDetector::boxAndPoint(
     else if (depth < min_depth)
     {
         min_depth = depth;
-        normal = box.getAxis(2) * ((relPt.z < 0)?-1:1);
+        normal = box.getAxis(2) * ((relPt.z < 0) ? -1 : 1);
     }
 
     // Compile the contact
@@ -583,10 +583,10 @@ unsigned CollisionDetector::boxAndPoint(
 }
 
 unsigned CollisionDetector::boxAndSphere(
-    const CollisionBox &box,
-    const CollisionSphere &sphere,
-    CollisionData *data
-    )
+    const CollisionBox& box,
+    const CollisionSphere& sphere,
+    CollisionData* data
+)
 {
     // Transform the centre of the sphere into box coordinates
     Vector3 centre = sphere.getAxis(3);
@@ -600,7 +600,7 @@ unsigned CollisionDetector::boxAndSphere(
         return 0;
     }
 
-    Vector3 closestPt(0,0,0);
+    Vector3 closestPt(0, 0, 0);
     real dist;
 
     // Clamp each coordinate to the box.
@@ -639,10 +639,10 @@ unsigned CollisionDetector::boxAndSphere(
 }
 
 unsigned CollisionDetector::boxAndHalfSpace(
-    const CollisionBox &box,
-    const CollisionPlane &plane,
-    CollisionData *data
-    )
+    const CollisionBox& box,
+    const CollisionPlane& plane,
+    CollisionData* data
+)
 {
     // Make sure we have contacts
     if (data->contactsLeft <= 0) return 0;
@@ -658,8 +658,8 @@ unsigned CollisionDetector::boxAndHalfSpace(
     // or on an edge, it will be reported as four or two contact points.
 
     // Go through each combination of + and - for each half-size
-    static real mults[8][3] = {{1,1,1},{-1,1,1},{1,-1,1},{-1,-1,1},
-                               {1,1,-1},{-1,1,-1},{1,-1,-1},{-1,-1,-1}};
+    static real mults[8][3] = { { 1,1,1 },{ -1,1,1 },{ 1,-1,1 },{ -1,-1,1 },
+                               { 1,1,-1 },{ -1,1,-1 },{ 1,-1,-1 },{ -1,-1,-1 } };
 
     Contact* contact = data->contacts;
     unsigned contactsUsed = 0;
@@ -682,7 +682,7 @@ unsigned CollisionDetector::boxAndHalfSpace(
             // plane - we multiply the direction by half the separation
             // distance and add the vertex location.
             contact->contactPoint = plane.direction;
-            contact->contactPoint *= (vertexDistance-plane.offset);
+            contact->contactPoint *= (vertexDistance - plane.offset);
             contact->contactPoint += vertexPos;
             contact->contactNormal = plane.direction;
             contact->penetration = plane.offset - vertexDistance;
@@ -694,7 +694,11 @@ unsigned CollisionDetector::boxAndHalfSpace(
             // Move onto the next contact
             contact++;
             contactsUsed++;
-            if (contactsUsed == (unsigned)data->contactsLeft) return contactsUsed;
+            if (contactsUsed == (unsigned)data->contactsLeft)
+            {
+                data->addContacts(contactsUsed);
+                return contactsUsed;
+            }
         }
     }
 

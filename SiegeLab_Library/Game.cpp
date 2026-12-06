@@ -13,10 +13,23 @@
 #include "BlockType.h"
 #include "PhysicsWorld.h"
 #include "LevelBuilder.h"
+#include "DamageSystem.h"
 #include "RaylibConvert.h"
 #include <iostream>
 
 #define MAX_BULLETS 30
+
+template <int kCapacity>
+void BuildLevel(PhysicsWorld& world, SceneObjects<kCapacity>& scene,
+	LevelBuilder& builder, DamageSystem<kCapacity>& damage)
+{
+	world.unsubscribe(damage);
+	scene.Clear();                     
+	world.clearPairHistory();
+	builder.buildPillarCube(scene, world);
+	damage.setTarget(builder.buildCage(scene, world));  
+	world.subscribe(damage);      
+}
 
 void Game::Run()
 {
@@ -44,6 +57,10 @@ void Game::Run()
 
 	LevelBuilder levelBuilder;
 	levelBuilder.buildPillarCube(scene, world);
+	levelBuilder.buildCage(scene, world);
+
+	DamageSystem<MAX_BULLETS> damage(scene, CageBlock::kBreakSpeed);
+	BuildLevel(world, scene, levelBuilder, damage);
 
 	constexpr float kFixedDt = 1.0f / 60.0f;
 	float accumulator = 0.0f;
@@ -85,8 +102,7 @@ void Game::Run()
 
 		if (IsKeyPressed(KEY_R))
 		{
-			scene.Clear();
-			levelBuilder.buildPillarCube(scene, world);
+			BuildLevel(world, scene, levelBuilder, damage);
 		}
 
 		accumulator += std::min(GetFrameTime(), 0.25f);
